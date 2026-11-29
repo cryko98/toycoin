@@ -2,7 +2,7 @@
   "name": "toycoin-site",
   "private": true,
   "version": "1.0.0",
-  "description": "Toycoin ($TOY) website with the server-side gift meter (/api/meter).",
+  "description": "Toycoin ($TOYS) website with the server-side gift meter (/api/meter).",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=20"

@@ -40,7 +40,7 @@ function paintFace(logo) {
 
   // engraved lettering laid out along the arc with measured glyph widths
   const STAR = "*";
-  const parts = ["TOYCOIN", STAR, "$TOY", STAR, "EVERY TRADE WRAPS A GIFT", STAR];
+  const parts = ["TOYCOIN", STAR, "$TOYS", STAR, "EVERY TRADE WRAPS A GIFT", STAR];
   g.font = "800 58px 'Inter Tight', 'Segoe UI', Arial, sans-serif";
   g.textAlign = "center"; g.textBaseline = "middle";
   const R = C * TEXT_R, circ = Math.PI * 2 * R, STAR_W = 46, GAP = 26;

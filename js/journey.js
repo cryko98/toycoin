@@ -22,11 +22,11 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const CAPTIONS = [
-    "Someone trades <b>$TOY</b> on pump.fun — the trade pays a small <b>creator reward</b>, a coin of SOL.",
+    "Someone trades <b>$TOYS</b> on pump.fun — the trade pays a small <b>creator reward</b>, a coin of SOL.",
     "The coins go to <b>donate.gg</b>, which converts the SOL into <b>dollars</b> and sends them to Toys for Tots.",
     "Toys for Tots turns the money into a brand-new <b>teddy bear</b> — and volunteers wrap it into a gift.",
     "The wrapped gift rides the delivery van across town to a family that needs it.",
-    "Christmas morning: a kid finds it under the tree. <b>That’s what every $TOY trade does.</b>",
+    "Christmas morning: a kid finds it under the tree. <b>That’s what every $TOYS trade does.</b>",
   ];
   const CAMERA = [140, 330, 560, 860, 1060]; // svg x the mobile "camera" centres on per step
 

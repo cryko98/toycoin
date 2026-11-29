@@ -3,7 +3,7 @@
  * Toycoin gift meter — server-side accounting core (same model as the FoodCoin meal meter).
  *
  * "Delivered" is computed ONLY from donate.gg beneficiary receipts that are settled to Toys for Tots and
- * attributed to $TOY:
+ * attributed to $TOYS:
  *     deliveredUsd = sum(usdNetE6) / 1e6            (net of donate.gg fees and tips)
  *     toys         = floor( sum(usdNetE6) / (USD_PER_TOY × 1e6) )
  * Unclaimed creator fees and SOL still on its way through donate.gg are reported separately (in SOL) and
@@ -94,12 +94,12 @@ async function fetchAllReceipts(fetchImpl, { apiKey, charityId = EXPECTED.charit
   return all;
 }
 
-// Validates one $TOY beneficiary receipt. Throws (rejecting the refresh) when anything is inconsistent.
+// Validates one $TOYS beneficiary receipt. Throws (rejecting the refresh) when anything is inconsistent.
 // `configIds`: the donate.gg config(s) this coin is allowed to use (pinned or read from the chain);
 // null = not known yet, in which case attribution rests on mint + Pump Fees source + charity.
 function validateReceipt(r, { configIds = null } = {}) {
   const d = r.donationReceipt;
-  const fail = m => { throw new RefreshRejected(`$TOY receipt ${r && r.id}: ${m}`); };
+  const fail = m => { throw new RefreshRejected(`$TOYS receipt ${r && r.id}: ${m}`); };
   if (typeof r.id !== 'string' || !r.id) fail('missing receipt id');
   if (r.status !== 'settled') fail('beneficiary receipt not settled');
   if (d.status !== 'settled') fail('parent donation not settled');

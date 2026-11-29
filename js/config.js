@@ -4,7 +4,7 @@
    in api/_lib/config.js / Vercel env vars — set TOY_MINT there too.
 ------------------------------------------------------------------- */
 window.TOY_CONFIG = {
-  // Contract address (mint) of $TOY on pump.fun. Leave "" until launch.
+  // Contract address (mint) of $TOYS on pump.fun. Leave "" until launch.
   // Keep it identical to TOY_MINT on the server.
   mint: "Fzx7qhj3JpYJSGWUMmZUhfM2p6evGSY3fsFRjgHFpump",
 

@@ -7,7 +7,7 @@ try {
    in api/_lib/config.js / Vercel env vars — set TOY_MINT there too.
 ------------------------------------------------------------------- */
 window.TOY_CONFIG = {
-  // Contract address (mint) of $TOY on pump.fun. Leave "" until launch.
+  // Contract address (mint) of $TOYS on pump.fun. Leave "" until launch.
   // Keep it identical to TOY_MINT on the server.
   mint: "Fzx7qhj3JpYJSGWUMmZUhfM2p6evGSY3fsFRjgHFpump",
 
@@ -105,7 +105,7 @@ try {
   function render(d) {
     last = d;
     if (!d.configured) {
-      setStatus("Waiting for the contract address — the tracker goes live the moment $TOY launches.", null);
+      setStatus("Waiting for the contract address — the tracker goes live the moment $TOYS launches.", null);
       return;
     }
     const s = d.settled, p = d.pending;
@@ -502,11 +502,11 @@ try {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const CAPTIONS = [
-    "Someone trades <b>$TOY</b> on pump.fun — the trade pays a small <b>creator reward</b>, a coin of SOL.",
+    "Someone trades <b>$TOYS</b> on pump.fun — the trade pays a small <b>creator reward</b>, a coin of SOL.",
     "The coins go to <b>donate.gg</b>, which converts the SOL into <b>dollars</b> and sends them to Toys for Tots.",
     "Toys for Tots turns the money into a brand-new <b>teddy bear</b> — and volunteers wrap it into a gift.",
     "The wrapped gift rides the delivery van across town to a family that needs it.",
-    "Christmas morning: a kid finds it under the tree. <b>That’s what every $TOY trade does.</b>",
+    "Christmas morning: a kid finds it under the tree. <b>That’s what every $TOYS trade does.</b>",
   ];
   const CAMERA = [140, 330, 560, 860, 1060]; // svg x the mobile "camera" centres on per step
 
@@ -780,7 +780,7 @@ function paintFace(logo) {
 
   // engraved lettering laid out along the arc with measured glyph widths
   const STAR = "*";
-  const parts = ["TOYCOIN", STAR, "$TOY", STAR, "EVERY TRADE WRAPS A GIFT", STAR];
+  const parts = ["TOYCOIN", STAR, "$TOYS", STAR, "EVERY TRADE WRAPS A GIFT", STAR];
   g.font = "800 58px 'Inter Tight', 'Segoe UI', Arial, sans-serif";
   g.textAlign = "center"; g.textBaseline = "middle";
   const R = C * TEXT_R, circ = Math.PI * 2 * R, STAR_W = 46, GAP = 26;

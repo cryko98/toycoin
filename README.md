@@ -1,4 +1,4 @@
-# Toycoin ($TOY)
+# Toycoin ($TOYS)
 
 **Every trade wraps a gift.** A Solana charity memecoin launched on pump.fun as a donate.gg Charity Coin — 100% of the creator rewards go to Toys for Tots.
 
@@ -21,7 +21,7 @@ Two sources, never mixed:
 
 | Shown as | Source | Counted? |
 | --- | --- | --- |
-| **Delivered to Toys for Tots** ($) | donate.gg public receipts for the charity, filtered to the $TOY mint, `settled` (receipt + parent), USDC settlement, Pump Fees source, wSOL input, valid settlement tx. Summed **net** of donate.gg's fee with `BigInt`. | ✅ the only "delivered" number |
+| **Delivered to Toys for Tots** ($) | donate.gg public receipts for the charity, filtered to the $TOYS mint, `settled` (receipt + parent), USDC settlement, Pump Fees source, wSOL input, valid settlement tx. Summed **net** of donate.gg's fee with `BigInt`. | ✅ the only "delivered" number |
 | **≈ Toys funded** | `floor(sum(usdNetE6) / ($25 × 1e6))` — one floor after summing. No live SOL price. | ✅ (derived) |
 | **Sent to donate.gg** (SOL) | on-chain `total_donated` counter of the coin's Pump Fees donation account | ❌ on its way |
 | **Still under the tree** (SOL) | creator vault + PumpSwap vault + donation account balance (finalized reads) | ❌ on its way |
@@ -35,7 +35,7 @@ Verified against a live Toys for Tots charity coin (Nov 24, 2026): the on-chain 
 
 ## Launch settings
 
-1. **Vercel → Environment Variables:** `TOY_MINT` = the $TOY contract address. Optional: `SOLANA_RPC_URLS` (e.g. add a Helius URL as backup), `DONATE_API_KEY`, `DONATE_CONFIG_ID`, `DONATE_CHARITY_ID`.
+1. **Vercel → Environment Variables:** `TOY_MINT` = the $TOYS contract address. Optional: `SOLANA_RPC_URLS` (e.g. add a Helius URL as backup), `DONATE_API_KEY`, `DONATE_CONFIG_ID`, `DONATE_CHARITY_ID`.
 2. **`js/config.js`:** the same `mint` (drives the CA pill and the pump.fun buy links) and `links.x`.
 
 With an empty mint the tracker shows "waiting for the contract address".

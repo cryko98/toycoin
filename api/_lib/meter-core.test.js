@@ -71,7 +71,7 @@ test('donation config: enforced when known (on-chain or pinned), free when unkno
   assert.equal(build([receipt({ configId: '0xanything' })]).ledger.size, 1);
 });
 
-test('inconsistent $TOY receipts reject the refresh', () => {
+test('inconsistent $TOYS receipts reject the refresh', () => {
   for (const bad of [{ source: 'SomeOtherProgram111111111111111111111111111' }, { charityId: 'other' },
     { usdc: 'So11111111111111111111111111111111111111112' }, { decimals: 9 }, { input: EXPECTED.usdc },
     { gross: '99' }, { net: '1.5' }, { transactionLog: { txHash: '', blockNumber: '1', blockTimestamp: '2026-11-15T03:57:10.000Z' } },

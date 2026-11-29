@@ -2,7 +2,7 @@
 /*
  * GET /api/meter — one shared, cached reading for every visitor.
  *
- *  settled  : donate.gg receipts settled to Toys for Tots for $TOY   -> the ONLY input to "delivered" / toys
+ *  settled  : donate.gg receipts settled to Toys for Tots for $TOYS   -> the ONLY input to "delivered" / toys
  *  pending  : creator vaults + donation account balances on Solana  -> shown as "on its way", never counted
  *
  * Failures are isolated: if the chain is down the settled total still publishes, and vice versa.
@@ -32,7 +32,7 @@ const state = {
 state.settled = core.summarize(state.committed);
 state.settledAt = Date.parse(snapshot.generatedAt) || 0;
 
-// Which donate.gg config(s) may $TOY receipts use? A pinned id wins; otherwise the config id stored in
+// Which donate.gg config(s) may $TOYS receipts use? A pinned id wins; otherwise the config id stored in
 // the coin's own Pump Fees donation account (read from the chain). Unknown → attribution by mint only.
 function allowedConfigIds() {
   if (core.EXPECTED.configId) return new Set([core.EXPECTED.configId]);

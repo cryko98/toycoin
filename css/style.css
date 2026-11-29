@@ -186,6 +186,7 @@ h2 em, h1 em { font-style: italic; font-weight: 500; font-variation-settings: "S
 .block--t { background: var(--gold); color: var(--red-deep); transform: rotate(-6deg); }
 .block--o { background: var(--green); color: var(--cream); transform: translateY(-10px) rotate(3deg); }
 .block--y { background: var(--cream); color: var(--red); transform: rotate(7deg); }
+.block--s { background: var(--navy); color: var(--gold-hi); transform: translateY(-6px) rotate(-4deg); }
 
 .hero__scroll { position: absolute; z-index: 2; left: 50%; bottom: 74px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font: 500 11px/1 var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: rgba(255, 244, 227, .6); }
 .hero__scroll i { width: 2px; height: 36px; background: linear-gradient(var(--gold), transparent); animation: drip 1.8s var(--ease) infinite; transform-origin: top; }

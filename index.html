@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Toycoin ($TOY) — Every trade wraps a gift</title>
-  <meta name="description" content="$TOY is a Solana charity coin on pump.fun. 100% of creator rewards go to Toys for Tots via donate.gg — tracked live on-chain." />
+  <title>Toycoin ($TOYS) — Every trade wraps a gift</title>
+  <meta name="description" content="$TOYS is a Solana charity coin on pump.fun. 100% of creator rewards go to Toys for Tots via donate.gg — tracked live on-chain." />
   <meta name="theme-color" content="#B3262E" />
-  <meta property="og:title" content="Toycoin ($TOY) — Every trade wraps a gift" />
+  <meta property="og:title" content="Toycoin ($TOYS) — Every trade wraps a gift" />
   <meta property="og:description" content="100% of pump.fun creator rewards → Toys for Tots. Tracked live on-chain." />
   <meta property="og:image" content="assets/icon-512.png" />
   <meta name="twitter:card" content="summary" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=6956a7a8b1" />
+  <link rel="stylesheet" href="css/style.css?v=4d83815d7b" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -48,7 +48,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
       </a>
     </div>
-    <a class="btn btn--gold btn--sm magnetic" data-link="pump" href="#" target="_blank" rel="noopener">Buy $TOY</a>
+    <a class="btn btn--gold btn--sm magnetic" data-link="pump" href="#" target="_blank" rel="noopener">Buy $TOYS</a>
     <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </header>
   <div class="drawer" id="drawer" hidden>
@@ -75,12 +75,12 @@
             Every trade<br />wraps a <em>gift.</em>
           </h1>
           <p class="hero__lede">
-            <strong>$TOY</strong> sends <strong>100% of its pump.fun creator rewards</strong> to
+            <strong>$TOYS</strong> sends <strong>100% of its pump.fun creator rewards</strong> to
             <strong>Toys for Tots</strong> through donate.gg — tracked live, on-chain, down to the last lamport.
           </p>
           <div class="hero__ctas">
             <a class="btn btn--gold magnetic" data-link="pump" href="#" target="_blank" rel="noopener">
-              Buy $TOY <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              Buy $TOYS <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <a class="btn btn--ghost magnetic" href="#tracker">Watch the gifts roll in</a>
             <a class="btn btn--ghost btn--icon magnetic" data-link="x" href="#" target="_blank" rel="noopener" aria-label="Toycoin on X">
@@ -101,14 +101,15 @@
 
         <div class="hero__stage">
           <div class="coin-wrap" id="coinWrap">
-            <canvas id="coin" aria-label="Spinning 3D $TOY coin"></canvas>
-            <img class="coin-fallback" src="assets/logo.jpg" alt="$TOY coin" draggable="false" />
+            <canvas id="coin" aria-label="Spinning 3D $TOYS coin"></canvas>
+            <img class="coin-fallback" src="assets/logo.jpg" alt="$TOYS coin" draggable="false" />
             <span class="coin-hint">drag to spin</span>
           </div>
           <div class="blocks" aria-hidden="true">
             <div class="block block--t"><span>T</span></div>
             <div class="block block--o"><span>O</span></div>
             <div class="block block--y"><span>Y</span></div>
+            <div class="block block--s"><span>S</span></div>
           </div>
         </div>
       </div>
@@ -137,7 +138,7 @@
         <div class="journey__bar"><span class="journey__hint">Scroll to follow the gift <i aria-hidden="true">↓</i></span><span class="journey__progress"><i id="journeyProgress"></i></span></div>
         <div class="stage">
           <div class="stage__scroller" id="stageScroller">
-          <svg class="stage__svg" id="journeySvg" viewBox="0 0 1200 560" role="img" aria-label="Animation: a $TOY trade creates creator rewards in SOL; donate.gg converts them to dollars for Toys for Tots; the charity buys a toy, wraps it, delivers it, and a child opens it under the Christmas tree.">
+          <svg class="stage__svg" id="journeySvg" viewBox="0 0 1200 560" role="img" aria-label="Animation: a $TOYS trade creates creator rewards in SOL; donate.gg converts them to dollars for Toys for Tots; the charity buys a toy, wraps it, delivers it, and a child opens it under the Christmas tree.">
             <defs>
               <!-- toys (100×100 each) -->
               <symbol id="toy-bear" viewBox="0 0 100 100"><circle cx="26" cy="22" r="13" fill="#B37E25"/><circle cx="74" cy="22" r="13" fill="#B37E25"/><circle cx="26" cy="22" r="6" fill="#E9C48A"/><circle cx="74" cy="22" r="6" fill="#E9C48A"/><ellipse cx="50" cy="76" rx="30" ry="24" fill="#B37E25"/><circle cx="50" cy="40" r="27" fill="#C68C2E"/><ellipse cx="50" cy="49" rx="12" ry="9" fill="#F3DDB4"/><circle cx="50" cy="45" r="4" fill="#1E2F5C"/><circle cx="40" cy="35" r="3.2" fill="#1E2F5C"/><circle cx="60" cy="35" r="3.2" fill="#1E2F5C"/><path d="M44 53q6 5 12 0" stroke="#1E2F5C" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 66l12 6 12-6-12 9z" fill="#B3262E"/><ellipse cx="50" cy="80" rx="12" ry="10" fill="#E9C48A"/></symbol>
@@ -164,7 +165,7 @@
             <!-- 1 · trade card -->
             <g id="jTrade">
               <rect x="20" y="220" width="180" height="210" rx="20" fill="#1E2F5C"/>
-              <text x="40" y="254" class="j-mono" fill="#FFF4E3" opacity=".7">$TOY / SOL</text>
+              <text x="40" y="254" class="j-mono" fill="#FFF4E3" opacity=".7">$TOYS / SOL</text>
               <text x="40" y="286" class="j-big" fill="#FFF4E3">BUY</text>
               <rect x="42" y="340" width="11" height="34" rx="2" fill="#4ADE80"/><rect x="46.5" y="330" width="2" height="52" fill="#4ADE80"/>
               <rect x="64" y="350" width="11" height="22" rx="2" fill="#E0565E"/><rect x="68.5" y="344" width="2" height="34" fill="#E0565E"/>
@@ -322,7 +323,7 @@
             <g id="jFx"></g>
           </svg>
           </div>
-          <p class="stage__caption" id="journeyCaption" aria-live="polite">Someone trades <b>$TOY</b> on pump.fun…</p>
+          <p class="stage__caption" id="journeyCaption" aria-live="polite">Someone trades <b>$TOYS</b> on pump.fun…</p>
         </div>
 
         <ol class="jsteps" id="jsteps">
@@ -347,12 +348,12 @@
         </header>
 
         <div class="tracker__status" id="trkStatus" role="status">
-          <span class="pulse"></span><span class="tracker__status-text">Waiting for the contract address — the tracker goes live the moment $TOY launches.</span>
+          <span class="pulse"></span><span class="tracker__status-text">Waiting for the contract address — the tracker goes live the moment $TOYS launches.</span>
         </div>
 
         <div class="stats">
           <article class="stat stat--big">
-            <p class="stat__label">Delivered to Toys for Tots <span class="tip" tabindex="0" data-tip="Sum of donate.gg receipts settled to Toys for Tots for $TOY, net of donate.gg’s processing fee. Nothing pending is included.">?</span></p>
+            <p class="stat__label">Delivered to Toys for Tots <span class="tip" tabindex="0" data-tip="Sum of donate.gg receipts settled to Toys for Tots for $TOYS, net of donate.gg’s processing fee. Nothing pending is included.">?</span></p>
             <p class="stat__value"><span data-stat="delivered">$0</span></p>
             <p class="stat__usd" data-sub="delivered">—</p>
           </article>
@@ -362,12 +363,12 @@
             <p class="stat__usd" data-sub="toys">at $25 per toy</p>
           </article>
           <article class="stat stat--gold">
-            <p class="stat__label">Sent to donate.gg <span class="tip" tabindex="0" data-tip="SOL the $TOY donation account has already handed to donate.gg (on-chain counter). It becomes “delivered” once donate.gg converts and settles it.">?</span></p>
+            <p class="stat__label">Sent to donate.gg <span class="tip" tabindex="0" data-tip="SOL the $TOYS donation account has already handed to donate.gg (on-chain counter). It becomes “delivered” once donate.gg converts and settles it.">?</span></p>
             <p class="stat__value"><span data-stat="sent">0.000</span><small>SOL</small></p>
             <p class="stat__usd" data-sub="sent">on-chain total</p>
           </article>
           <article class="stat">
-            <p class="stat__label">Still under the tree <span class="tip" tabindex="0" data-tip="Creator rewards sitting in the $TOY creator vaults and donation account, waiting for the next payout. Shown, never counted.">?</span></p>
+            <p class="stat__label">Still under the tree <span class="tip" tabindex="0" data-tip="Creator rewards sitting in the $TOYS creator vaults and donation account, waiting for the next payout. Shown, never counted.">?</span></p>
             <p class="stat__value"><span data-stat="pending">0.000</span><small>SOL</small></p>
             <p class="stat__usd" data-sub="pending">waiting for the next payout</p>
           </article>
@@ -421,7 +422,7 @@
             <li class="step">
               <span class="step__num">01</span>
               <div class="step__icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34l10-10 7 7 15-15"/><path d="M30 16h10v10"/></svg></div>
-              <h3>Trade $TOY</h3>
+              <h3>Trade $TOYS</h3>
               <p>Every buy and sell on pump.fun — and on PumpSwap after graduation — pays a small protocol-level creator fee.</p>
             </li>
             <li class="step">
@@ -484,7 +485,7 @@
           <h2 class="split">No fine print.<br />Just <em>gift tags.</em></h2>
         </header>
         <ul class="tags">
-          <li class="tag tag--red"><span class="tag__hole"></span><p class="tag__k">Ticker</p><p class="tag__v">$TOY</p></li>
+          <li class="tag tag--red"><span class="tag__hole"></span><p class="tag__k">Ticker</p><p class="tag__v">$TOYS</p></li>
           <li class="tag tag--cream"><span class="tag__hole"></span><p class="tag__k">Total supply</p><p class="tag__v">1,000,000,000</p></li>
           <li class="tag tag--green"><span class="tag__hole"></span><p class="tag__k">Launch</p><p class="tag__v">Fair launch<br /><small>on pump.fun</small></p></li>
           <li class="tag tag--gold"><span class="tag__hole"></span><p class="tag__k">Creator rewards</p><p class="tag__v">100%<br /><small>to Toys for Tots</small></p></li>
@@ -507,7 +508,7 @@
           <div class="door"><b data-cd="s">00</b><span>seconds</span></div>
         </div>
         <p class="countdown__line">Every trade before then is a toy under somebody’s tree.</p>
-        <a class="btn btn--gold magnetic" data-link="pump" href="#" target="_blank" rel="noopener">Wrap a gift — buy $TOY</a>
+        <a class="btn btn--gold magnetic" data-link="pump" href="#" target="_blank" rel="noopener">Wrap a gift — buy $TOYS</a>
       </div>
     </section>
 
@@ -521,15 +522,15 @@
         <div class="faq__list">
           <details>
             <summary>Where exactly do the creator rewards go?</summary>
-            <p>$TOY launches on pump.fun as a Charity Coin through donate.gg. The creator rewards every trade generates accrue on-chain and are paid out to donate.gg, which processes the donation to Toys for Tots. Nothing is routed to a team wallet.</p>
+            <p>$TOYS launches on pump.fun as a Charity Coin through donate.gg. The creator rewards every trade generates accrue on-chain and are paid out to donate.gg, which processes the donation to Toys for Tots. Nothing is routed to a team wallet.</p>
           </details>
           <details>
             <summary>How does the tracker get its numbers?</summary>
-            <p>Two sources, never mixed. <strong>Delivered</strong> comes only from donate.gg’s public receipts that are <em>settled</em> to Toys for Tots for $TOY — counted net of donate.gg’s fee, at the dollar value they settled at, so the SOL price can’t move it. <strong>Sent to donate.gg</strong> and <strong>still under the tree</strong> are read from Solana: the coin’s fee-sharing config, creator vaults and Pump Fees donation account. Every address and settlement transaction is linked so you can check it on Solscan.</p>
+            <p>Two sources, never mixed. <strong>Delivered</strong> comes only from donate.gg’s public receipts that are <em>settled</em> to Toys for Tots for $TOYS — counted net of donate.gg’s fee, at the dollar value they settled at, so the SOL price can’t move it. <strong>Sent to donate.gg</strong> and <strong>still under the tree</strong> are read from Solana: the coin’s fee-sharing config, creator vaults and Pump Fees donation account. Every address and settlement transaction is linked so you can check it on Solscan.</p>
           </details>
           <details>
             <summary>Is Toycoin affiliated with Toys for Tots?</summary>
-            <p>No. Toycoin is an independent community project. The Marine Toys for Tots Foundation does not endorse, sponsor or operate $TOY. We simply chose them as the beneficiary.</p>
+            <p>No. Toycoin is an independent community project. The Marine Toys for Tots Foundation does not endorse, sponsor or operate $TOYS. We simply chose them as the beneficiary.</p>
           </details>
           <details>
             <summary>Does donate.gg take a cut?</summary>
@@ -537,7 +538,7 @@
           </details>
           <details>
             <summary>Is this an investment?</summary>
-            <p>No. $TOY is a memecoin with no intrinsic value or expectation of financial return. Only spend what you’d happily put under a tree and never see again.</p>
+            <p>No. $TOYS is a memecoin with no intrinsic value or expectation of financial return. Only spend what you’d happily put under a tree and never see again.</p>
           </details>
         </div>
       </div>
@@ -559,7 +560,7 @@
         <a data-link="tiktok" href="#" target="_blank" rel="noopener">TikTok</a>
       </nav>
     </div>
-    <p class="footer__legal wrap">$TOY is a memecoin with no intrinsic value or expectation of financial return. Not financial advice. Toycoin is not affiliated with the Marine Toys for Tots Foundation, the U.S. Marine Corps, pump.fun or donate.gg. © 2026 Toycoin.</p>
+    <p class="footer__legal wrap">$TOYS is a memecoin with no intrinsic value or expectation of financial return. Not financial advice. Toycoin is not affiliated with the Marine Toys for Tots Foundation, the U.S. Marine Corps, pump.fun or donate.gg. © 2026 Toycoin.</p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -568,6 +569,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <!-- one file: config + tracker + motion + journey + 3D coin (built by tools/bundle.js) -->
-  <script src="js/bundle.js?v=73b61e428d"></script>
+  <script src="js/bundle.js?v=26945b392e"></script>
 </body>
 </html>

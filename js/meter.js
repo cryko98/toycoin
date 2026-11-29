@@ -72,7 +72,7 @@
   function render(d) {
     last = d;
     if (!d.configured) {
-      setStatus("Waiting for the contract address — the tracker goes live the moment $TOY launches.", null);
+      setStatus("Waiting for the contract address — the tracker goes live the moment $TOYS launches.", null);
       return;
     }
     const s = d.settled, p = d.pending;
