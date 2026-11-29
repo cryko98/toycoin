@@ -9,7 +9,7 @@ try {
 window.TOY_CONFIG = {
   // Contract address (mint) of $TOYS on pump.fun. Leave "" until launch.
   // Keep it identical to TOY_MINT on the server.
-  mint: "",
+  mint: "CMfGCUAbxAQsxJXPYJKK8cyPS91DXUXSajtmRSAfpump",
 
   // Secret Santa wallet: holds the 5% of supply set aside for in-person gifting.
   santaWallet: "5qnDSk3DJg2AMdJyG6Gfqa9tSDtGZKAGadJfUViWEUE5",
