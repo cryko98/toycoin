@@ -31,6 +31,16 @@
     catch { toast(CFG.mint); }
   });
 
+  if (CFG.santaWallet) {
+    $$("[data-santa]").forEach((el) => (el.textContent = CFG.santaWallet));
+    $$("[data-santa-link]").forEach((a) => (a.href = "https://solscan.io/account/" + CFG.santaWallet));
+    const sp = $("#santaPill");
+    if (sp) sp.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(CFG.santaWallet); toast("Secret Santa wallet copied ✓"); }
+      catch { toast(CFG.santaWallet); }
+    });
+  }
+
   /* ---------- nav ---------- */
   const nav = $("#nav"), burger = $(".nav__burger"), drawer = $("#drawer");
   let lastY = 0;

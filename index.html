@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4d83815d7b" />
+  <link rel="stylesheet" href="css/style.css?v=9e8663d4fa" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -491,7 +491,18 @@
           <li class="tag tag--gold"><span class="tag__hole"></span><p class="tag__k">Creator rewards</p><p class="tag__v">100%<br /><small>to Toys for Tots</small></p></li>
           <li class="tag tag--navy"><span class="tag__hole"></span><p class="tag__k">Chain</p><p class="tag__v">Solana</p></li>
           <li class="tag tag--cream"><span class="tag__hole"></span><p class="tag__k">Presale / trade tax</p><p class="tag__v">None</p></li>
-          <li class="tag tag--red tag--wide"><span class="tag__hole"></span><p class="tag__k">Secret Santa wallet</p><p class="tag__v">5% of supply<br /><small>Set aside for spreading cheer in person: streamers handing out gifts on camera, and the team surprising strangers with presents.</small></p></li>
+          <li class="tag tag--red tag--wide"><span class="tag__hole"></span><p class="tag__k">Secret Santa wallet</p><p class="tag__v">5% of supply<br /><small>Set aside for spreading cheer in person: streamers handing out gifts on camera, and the team surprising strangers with presents.</small></p>
+            <div class="santa">
+              <button class="ca ca--santa" id="santaPill" type="button" aria-label="Copy the Secret Santa wallet address">
+                <span class="ca__label">Wallet</span>
+                <span class="ca__value" data-santa>5qnDSk3DJg2AMdJyG6Gfqa9tSDtGZKAGadJfUViWEUE5</span>
+                <span class="ca__copy" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                </span>
+              </button>
+              <a class="santa__link" data-santa-link href="https://solscan.io/account/5qnDSk3DJg2AMdJyG6Gfqa9tSDtGZKAGadJfUViWEUE5" target="_blank" rel="noopener">Check it on Solscan <span aria-hidden="true">↗</span></a>
+            </div>
+          </li>
         </ul>
       </div>
     </section>
@@ -569,6 +580,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <!-- one file: config + tracker + motion + journey + 3D coin (built by tools/bundle.js) -->
-  <script src="js/bundle.js?v=26945b392e"></script>
+  <script src="js/bundle.js?v=a81c995f46"></script>
 </body>
 </html>

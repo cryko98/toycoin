@@ -11,6 +11,9 @@ window.TOY_CONFIG = {
   // Keep it identical to TOY_MINT on the server.
   mint: "Fzx7qhj3JpYJSGWUMmZUhfM2p6evGSY3fsFRjgHFpump",
 
+  // Secret Santa wallet: holds the 5% of supply set aside for in-person gifting.
+  santaWallet: "5qnDSk3DJg2AMdJyG6Gfqa9tSDtGZKAGadJfUViWEUE5",
+
   // Links
   links: {
     pump: "https://pump.fun",  // becomes pump.fun/coin/<mint> automatically when mint is set
@@ -256,6 +259,16 @@ try {
     try { await navigator.clipboard.writeText(CFG.mint); toast("Contract address copied ✓"); }
     catch { toast(CFG.mint); }
   });
+
+  if (CFG.santaWallet) {
+    $$("[data-santa]").forEach((el) => (el.textContent = CFG.santaWallet));
+    $$("[data-santa-link]").forEach((a) => (a.href = "https://solscan.io/account/" + CFG.santaWallet));
+    const sp = $("#santaPill");
+    if (sp) sp.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(CFG.santaWallet); toast("Secret Santa wallet copied ✓"); }
+      catch { toast(CFG.santaWallet); }
+    });
+  }
 
   /* ---------- nav ---------- */
   const nav = $("#nav"), burger = $(".nav__burger"), drawer = $("#drawer");

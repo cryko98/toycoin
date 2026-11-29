@@ -365,6 +365,12 @@ h2 em, h1 em { font-style: italic; font-weight: 500; font-variation-settings: "S
 .tag--wide { grid-column: 1 / -1; clip-path: polygon(48px 0, calc(100% - 48px) 0, 100% 28px, 100% 100%, 0 100%, 0 28px); }
 .tag--wide:hover, .tag--wide:nth-child(even):hover { rotate: -.6deg; }
 .tag--wide .tag__v small { display: inline-block; max-width: 34em; margin-top: 6px; text-wrap: balance; }
+.tag--wide { min-width: 0; }
+.santa { min-width: 0; margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; }
+.ca--santa { margin-top: 0; background: rgba(19, 31, 64, .3); }
+.ca--santa:hover { background: rgba(19, 31, 64, .5); }
+.santa__link { font: 600 15px/1 var(--f-body); color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 5px; white-space: nowrap; }
+.santa__link:hover { color: var(--gold-hi); }
 
 /* ---------- countdown ---------- */
 .countdown { position: relative; overflow: hidden; background: radial-gradient(800px 500px at 50% 0%, #C9343C, transparent 70%), var(--red-deep); color: var(--cream); padding: clamp(90px, 12vw, 150px) 0; text-align: center; isolation: isolate; }
