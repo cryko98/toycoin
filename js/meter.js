@@ -7,7 +7,10 @@
 (() => {
   "use strict";
   const API = "/api/meter";
-  const REFRESH_MS = 60000;
+  const POLL_MS = 15000;          // normal pace while the tracker is on screen
+  const FAST_MS = 5000;           // right after a hand-off, until donate.gg settles it
+  const FAST_FOR = 4 * 60000;     // …but never longer than this per hand-off
+  const MIN_GAP = 3000;
   const TIMEOUT_MS = 12000;
   const $ = (s, c = document) => c.querySelector(s);
   const section = $("#tracker");
@@ -36,24 +39,30 @@
   const acct = (a) => link("https://solscan.io/account/" + a, short(a));
 
   /* ---------- count-up (own rAF tween, eased) ---------- */
-  const shown = {};
+  const shown = {};               // the value currently on screen
+  const target = {}, run = {};    // where each number is heading; one tween per number at a time
   let inView = false;
   const queued = {};
   function countTo(key, to, fmt) {
     const el = $(`[data-stat="${key}"]`);
-    if (!inView || reduce) { shown[key] = to; queued[key] = [to, fmt]; el.textContent = fmt(to); return; }
+    if (!inView || reduce) { run[key] = 0; shown[key] = target[key] = to; queued[key] = [to, fmt]; el.textContent = fmt(to); return; }
+    if (target[key] === to) return;                       // an unchanged reading: nothing to animate
+    target[key] = to;
+    const id = (run[key] = (run[key] || 0) + 1);
     const from = shown[key] || 0, dur = from === 0 ? 2200 : 1200, t0 = performance.now();
     const step = (now) => {
+      if (run[key] !== id) return;                        // a newer reading took over
       const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = fmt(from + (to - from) * e);
-      if (k < 1) requestAnimationFrame(step); else shown[key] = to;
+      shown[key] = from + (to - from) * e;
+      el.textContent = fmt(shown[key]);
+      if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
   new IntersectionObserver(([e]) => {
     if (e.isIntersecting && !inView) {
       inView = true;
-      for (const k in queued) { shown[k] = 0; countTo(k, queued[k][0], queued[k][1]); }
+      for (const k in queued) { shown[k] = 0; target[k] = null; countTo(k, queued[k][0], queued[k][1]); }
     }
   }, { threshold: 0.2 }).observe(section);
 
@@ -161,28 +170,46 @@
   /* ---------- polling ----------
      Every /api/meter call is a CDN request on the hosting bill, so the tracker only asks while its
      section is on (or near) the screen and the tab is visible — visitors who never scroll down to
-     it cost nothing, and an open-but-idle tab stops polling. */
-  let busy = false, near = false, lastFetch = 0;
-  async function load(force) {
+     it cost nothing, and an open-but-idle tab stops polling. While it is watched it stays live:
+     a reading every POLL_MS, and every FAST_MS from the moment creator rewards are handed to
+     donate.gg until that hand-off shows up as a settled donation. */
+  let busy = false, near = false, lastFetch = 0, next = null;
+  // a hand-off that donate.gg has not settled yet → the "delivered" number is about to move
+  function inFlight() {
+    if (!last || !last.configured || !last.pending || !last.pending.donation) return false;
+    const crank = Date.parse(last.pending.donation.lastCrankAt || "");
+    if (!crank || Date.now() - crank > FAST_FOR) return false;
+    const ls = last.settled && last.settled.lastSettlement;
+    return !ls || Date.parse(ls.at) < crank;
+  }
+  function schedule() {
+    clearTimeout(next);
+    if (document.hidden || !near) return;
+    next = setTimeout(load, Math.max(0, lastFetch + (inFlight() ? FAST_MS : POLL_MS) - Date.now()));
+  }
+  async function load() {
     if (busy || document.hidden || !near) return;
-    if (!force && Date.now() - lastFetch < REFRESH_MS - 1000) return;
+    if (Date.now() - lastFetch < MIN_GAP) return schedule();
     busy = true;
     lastFetch = Date.now();
     const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
-      const r = await fetch(API, { signal: ctrl.signal, headers: { Accept: "application/json" } });
+      // no-cache: always ask the CDN (which holds the shared reading for a few seconds), never the browser cache
+      const r = await fetch(API, { signal: ctrl.signal, cache: "no-cache", headers: { Accept: "application/json" } });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      render(await r.json());
+      const d = await r.json();
+      // readings can arrive out of order from different CDN nodes: never step back to an older one
+      if (!last || !last.generatedAt || !d.generatedAt || d.generatedAt >= last.generatedAt) render(d);
     } catch (e) {
       if (last && last.configured) setStatus("Showing the last confirmed reading (cached).", "idle");
       else if (!last) setStatus("Tracker unavailable right now — retrying.", "error");
-    } finally { clearTimeout(timer); busy = false; }
+    } finally { clearTimeout(timer); busy = false; schedule(); }
   }
   new IntersectionObserver(([e]) => {
     near = e.isIntersecting;
-    if (near) load();                       // first view, or back after REFRESH_MS
+    if (near) load(); else clearTimeout(next);
   }, { rootMargin: "600px 0px" }).observe(section);
-  setInterval(() => load(), REFRESH_MS);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
-  addEventListener("online", () => load(true));
+  // back on the tab (e.g. after claiming on pump.fun): read straight away
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); else clearTimeout(next); });
+  addEventListener("online", () => load());
 })();

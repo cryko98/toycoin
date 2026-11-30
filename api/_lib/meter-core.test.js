@@ -53,9 +53,17 @@ test('price is not an input: counted toys never move with SOL', () => {
   assert.equal(core.summarize(build(rs).ledger).toys, '10');
 });
 
-test('pending / unsettled receipts are rejected, not counted', () => {
-  assert.throws(() => build([receipt({ status: 'pending' })]), core.RefreshRejected);
-  assert.throws(() => build([receipt({ parentStatus: 'processing' })]), core.RefreshRejected);
+test('pending / unsettled receipts are not counted, and do not block the settled ones', () => {
+  const { ledger, unsettled } = build([receipt({ status: 'pending' }), receipt({ parentStatus: 'processing' }), receipt({ net: '50000000' })]);
+  assert.equal(unsettled, 2);
+  assert.equal(ledger.size, 1);
+  assert.equal(core.summarize(ledger).netUsdE6, '50000000');
+  assert.equal(build([receipt({ status: 'pending' })]).ledger.size, 0);
+});
+
+test('a counted receipt that stops being settled still rejects the refresh', () => {
+  const committed = build([receipt({ id: 'a' })]).ledger;
+  assert.throws(() => build([receipt({ id: 'a', status: 'pending' })], { committed }), /previously counted receipt a is missing/);
 });
 
 test('receipts of other coins are skipped; nothing counts before launch (no mint)', () => {

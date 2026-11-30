@@ -141,9 +141,13 @@ const fingerprint = x => [x.netE6, x.grossE6, x.feeE6, x.tipE6, x.sourceLamports
 // is still present and unchanged.
 function buildLedger(receipts, { committed, mint = EXPECTED.mint, configIds = null } = {}) {
   const ledger = new Map();
-  let unrelated = 0;
+  let unrelated = 0, unsettled = 0;
   for (const r of receipts) {
     if (!isCoinReceipt(r, mint)) { unrelated++; continue; }
+    // donate.gg lists a donation while it is still converting / paying it out (small ones can sit there for
+    // days). That is not delivered yet, so it is not counted — but it is no reason to drop the whole reading.
+    // (A receipt that WAS counted and is no longer settled still rejects, via the committed check below.)
+    if (r.status !== 'settled' || r.donationReceipt.status !== 'settled') { unsettled++; continue; }
     const x = validateReceipt(r, { configIds });
     const prev = ledger.get(x.id);
     if (prev) {
@@ -159,7 +163,7 @@ function buildLedger(receipts, { committed, mint = EXPECTED.mint, configIds = nu
       if (fingerprint(now) !== fingerprint(c)) throw new RefreshRejected(`previously counted receipt ${id} changed`);
     }
   }
-  return { ledger, unrelated };
+  return { ledger, unrelated, unsettled };
 }
 
 function summarize(ledger) {

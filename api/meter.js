@@ -13,8 +13,10 @@
 const core = require('./_lib/meter-core');
 const snapshot = require('./_data/settled-snapshot.json');
 
-const SETTLED_TTL = 60 * 1000;   // re-read receipts at most once a minute per instance
-const CHAIN_TTL = 20 * 1000;
+// How fresh the page can be = these two + the CDN's s-maxage below. Kept short so a claim shows up within
+// seconds; upstream load stays bounded because it is per instance, not per visitor.
+const SETTLED_TTL = 12 * 1000;   // re-read donate.gg receipts at most every 12 s per instance
+const CHAIN_TTL = 6 * 1000;      // re-read the Solana accounts at most every 6 s per instance
 const STALE_AFTER = 5 * 60 * 1000;
 const MINT = core.EXPECTED.mint;
 
@@ -130,7 +132,10 @@ module.exports = async function handler(req, res) {
   const body = JSON.stringify(payload());
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=300');
+  // Shared by every visitor for 4 s at the CDN; browsers never reuse it. No stale-while-revalidate on purpose:
+  // with it a lone visitor always got the reading generated on their *previous* poll, i.e. the tracker
+  // only seemed to move after a page reload.
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=4');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.end(req.method === 'HEAD' ? undefined : body);
 };

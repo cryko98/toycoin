@@ -13,7 +13,8 @@
 - `vercel.json` caches the hashed CSS/JS for a year and `assets/` for a week, so repeat visitors only re-request the HTML.
   The favicon is inlined in the HTML.
 - First visit ≈ 4 requests (HTML, CSS, bundle, logo). The tracker calls `/api/meter` only while its section is on
-  screen and the tab is visible, once a minute (edge-cached for 60 s).
+  screen and the tab is visible: every 15 s, and every 5 s from a hand-off to donate.gg until it is settled
+  (max. 4 min). The response is shared at the edge for 4 s, so the function runs at most ~15×/min per region.
 
 ## Gift tracker — same model as the FoodCoin meal meter
 
@@ -29,7 +30,7 @@ Two sources, never mixed:
 - The donate.gg config a receipt must carry is read from the coin's own donation account on-chain (or pinned with `DONATE_CONFIG_ID`).
 - Every page of receipts is read before publishing; receipts are deduplicated by receipt id (batched settlements share one tx); already-counted receipts must stay present and unchanged, otherwise the last good reading stays published.
 - Chain failures never block the settled total and vice versa. RPC failover with redacted errors.
-- The browser only calls the same-origin `/api/meter` (cached 30 s at the edge).
+- The browser only calls the same-origin `/api/meter` (cached 4 s at the edge, never in the browser). Receipts that donate.gg has not settled yet are skipped, not counted.
 
 Verified against a live Toys for Tots charity coin (Nov 24, 2026): the on-chain `total_donated` (51.719532802 SOL) equals the summed SOL of its 5 settled receipts exactly, and the on-chain config id matches the receipts.
 
