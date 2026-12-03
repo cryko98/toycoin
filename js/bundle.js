@@ -780,8 +780,8 @@ try {
 try {
 /* =====================================================================
    TOYCOIN — 3D coin (Three.js)
-   Gold coin with the Toycoin logo on both faces, reeded edge,
-   raised rims, engraved rim lettering. Drag to spin, reacts to scroll.
+   Gold coin with the Toycoin logo on both faces, reeded edge, raised rims,
+   engraved lettering (site + contract address). Drag to spin, reacts to scroll.
 ===================================================================== */
 // Loaded with dynamic import() (resolved through the page's import map) so this file can ship
 // inside the single classic-script bundle instead of costing an extra request as a module.
@@ -795,79 +795,74 @@ function loadImage(src) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 }
 
-/* ---------- canvas-painted face texture ---------- */
+/* ---------- canvas-painted face texture ----------
+   The minted-coin logo: gold ring with the site engraved on top and the contract address below
+   (read from TOY_CONFIG, so it follows the config), stars at the sides, and the original logo
+   set into a recessed red medallion. The raised 3D rim covers the outer ~7% of the face. */
 function paintFace(logo) {
   const S = 1024, c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d"), C = S / 2;
+  const mint = (window.TOY_CONFIG || {}).mint || "";
+  const INK = "#573A06", LIGHT = "rgba(255, 243, 198, .95)";
 
-  // gold band
-  const gold = g.createRadialGradient(C * 0.7, C * 0.6, 40, C, C, C);
-  gold.addColorStop(0, "#F6D488"); gold.addColorStop(0.55, "#D9A441"); gold.addColorStop(1, "#9C6C1A");
+  // gold ring
+  const gold = g.createLinearGradient(0, 0, S, S);
+  [[0, "#FFEDA8"], [0.22, "#EFC25A"], [0.48, "#BE8826"], [0.7, "#F5D27A"], [1, "#A47119"]].forEach(([o, col]) => gold.addColorStop(o, col));
   g.fillStyle = gold; g.fillRect(0, 0, S, S);
+  const line = (r, w, col) => { g.beginPath(); g.arc(C, C, C * r, 0, Math.PI * 2); g.lineWidth = w; g.strokeStyle = col; g.stroke(); };
+  line(0.918, 2.5, "rgba(122, 84, 18, .65)");
+  line(0.766, 2.5, "rgba(122, 84, 18, .55)");
 
-  // Lettering band geometry (fractions of the face radius). The raised rim ring
-  // covers roughly the outer 7%, so the text lives between ~0.79 and ~0.91.
-  const BAND_IN = 0.775, TEXT_R = 0.85, MEDAL = 0.765;
-
-  // darker, matte band behind the letters so they read against the gold
-  g.beginPath(); g.arc(C, C, C * 0.925, 0, Math.PI * 2); g.arc(C, C, C * BAND_IN, 0, Math.PI * 2, true);
-  const band = g.createLinearGradient(0, 0, S, S);
-  band.addColorStop(0, "#E4B456"); band.addColorStop(1, "#B9852A");
-  g.fillStyle = band; g.fill("evenodd");
-  g.lineWidth = 3; g.strokeStyle = "rgba(94, 16, 22, .55)";
-  g.beginPath(); g.arc(C, C, C * 0.925, 0, Math.PI * 2); g.stroke();
-
-  // engraved lettering laid out along the arc with measured glyph widths
-  const STAR = "*";
-  const parts = ["TOYCOIN", STAR, "$TOYS", STAR, "EVERY TRADE WRAPS A GIFT", STAR];
-  g.font = "800 58px 'Inter Tight', 'Segoe UI', Arial, sans-serif";
-  g.textAlign = "center"; g.textBaseline = "middle";
-  const R = C * TEXT_R, circ = Math.PI * 2 * R, STAR_W = 46, GAP = 26;
-  const glyphs = [];
-  parts.forEach((p) => {
-    if (p === STAR) glyphs.push({ star: true, w: STAR_W });
-    else [...p].forEach((ch) => glyphs.push({ ch, w: ch === " " ? 22 : g.measureText(ch).width }));
-  });
-  const used = glyphs.reduce((s, x) => s + x.w, 0);
-  const track = Math.max(2, (circ - used) / glyphs.length); // spread evenly to close the ring
-  const drawStar = (r) => {
-    g.beginPath();
-    for (let k = 0; k < 10; k++) {
-      const rr = k % 2 ? r * 0.45 : r, a = -Math.PI / 2 + (k * Math.PI) / 5;
-      g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    g.closePath(); g.fill();
+  /* engraved lettering along the ring: a light lower edge first, then the dark letter.
+     dir = 1 → reads clockwise over the top (glyph tops point outwards);
+     dir = -1 → reads left-to-right along the bottom (glyph tops point to the centre). */
+  const arcText = (items, r, dir) => {
+    const total = items.reduce((s, it) => s + it.w, 0);
+    let pos = -total / 2;
+    const placed = items.map((it) => { const mid = pos + it.w / 2; pos += it.w; return { ...it, a: (dir === 1 ? -Math.PI / 2 : Math.PI / 2) + dir * (mid / r) }; });
+    [[1.4, 2.3, LIGHT], [0, 0, INK]].forEach(([ox, oy, col]) => placed.forEach((it) => {
+      if (!it.ch) return;
+      g.save();
+      g.translate(C + Math.cos(it.a) * r + ox, C + Math.sin(it.a) * r + oy);
+      g.rotate(it.a + (dir === 1 ? Math.PI / 2 : -Math.PI / 2));
+      g.fillStyle = col; g.fillText(it.ch, 0, 0);
+      g.restore();
+    }));
   };
-  let pos = 0;
-  glyphs.forEach((gl) => {
-    const a = -Math.PI / 2 + ((pos + gl.w / 2) / circ) * Math.PI * 2;
-    pos += gl.w + track;
-    if (gl.ch === " ") return;
-    g.save();
-    g.translate(C + Math.cos(a) * R, C + Math.sin(a) * R);
-    g.rotate(a + Math.PI / 2);
-    // engraving: light lower edge, then the dark letter
-    g.fillStyle = "rgba(255, 236, 190, .85)";
-    g.save(); g.translate(0, 3); gl.star ? drawStar(17) : g.fillText(gl.ch, 0, 0); g.restore();
-    g.fillStyle = "#5A0E14";
-    gl.star ? drawStar(17) : g.fillText(gl.ch, 0, 0);
-    g.restore();
-  });
+  const glyphs = (str, track) => [...str].map((ch) => ({ ch, w: g.measureText(ch).width + track }));
+  g.textAlign = "center"; g.textBaseline = "alphabetic";
 
-  // inner bevel
-  g.beginPath(); g.arc(C, C, C * (BAND_IN + 0.012), 0, Math.PI * 2);
-  g.lineWidth = 14; g.strokeStyle = "#8A5C12"; g.stroke();
-  g.beginPath(); g.arc(C, C, C * (MEDAL + 0.004), 0, Math.PI * 2);
-  g.lineWidth = 6; g.strokeStyle = "#F8DA92"; g.stroke();
+  g.font = "900 77px Fraunces, Georgia, serif";
+  arcText(glyphs("TOYCOIN.FUN", 7.5), C * 0.805, 1);
 
-  // logo medallion
-  g.save(); g.beginPath(); g.arc(C, C, C * MEDAL, 0, Math.PI * 2); g.clip();
-  const size = S * 0.82;
-  g.drawImage(logo, C - size / 2, C - size / 2 + 10, size, size);
-  // soft vignette for depth
-  const vg = g.createRadialGradient(C, C, C * 0.5, C, C, C * MEDAL);
-  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(60,0,10,.35)");
+  g.font = "800 50px 'JetBrains Mono', Consolas, monospace";
+  const gap = { ch: "", w: 12 };
+  const bottom = mint
+    ? [...glyphs("CA", 1.7), gap, ...glyphs("·", 1.7), gap, ...glyphs(mint.slice(0, 6) + "…" + mint.slice(-7), 1.7)]
+    : [...glyphs("$TOYS", 1.7), gap, ...glyphs("·", 1.7), gap, ...glyphs("ON SOLANA", 1.7)];
+  arcText(bottom, C * 0.883, -1);
+
+  const star = (x, y, r, col) => {
+    g.beginPath();
+    for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * 0.44 : r, a = -Math.PI / 2 + (k * Math.PI) / 5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    g.closePath(); g.fillStyle = col; g.fill();
+  };
+  [-1, 1].forEach((s) => { const x = C + s * C * 0.853, y = C + 5; star(x + 1.4, y + 2.3, 25, LIGHT); star(x, y, 25, INK); });
+
+  // lip around the medallion
+  g.beginPath(); g.arc(C, C, C * 0.746, 0, Math.PI * 2); g.fillStyle = "#5E4009"; g.fill();
+  const lip = g.createLinearGradient(C * 0.26, 0, C * 1.74, 0);
+  [[0, "#B9831F"], [0.18, "#F3CC6C"], [0.36, "#FFF0B4"], [0.52, "#E2AE48"], [0.74, "#F8DA85"], [1, "#B07A1B"]].forEach(([o, col]) => lip.addColorStop(o, col));
+  g.beginPath(); g.arc(C, C, C * 0.736, 0, Math.PI * 2); g.fillStyle = lip; g.fill();
+
+  // the original logo, set into the recessed red medallion (its artwork is centred on 627 × 635 of 1254)
+  const MED = C * 0.718, k = (0.83 * C) / 614;
+  g.save(); g.beginPath(); g.arc(C, C, MED, 0, Math.PI * 2); g.clip();
+  g.fillStyle = "#AB0F1D"; g.fillRect(0, 0, S, S);
+  g.drawImage(logo, C - (logo.width / 2) * k, C + 2.5 - logo.height * (635 / 1254) * k, logo.width * k, logo.height * k);
+  const vg = g.createRadialGradient(C, C + 22, C * 0.736 * 0.86, C, C + 22, C * 0.736);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.42)");
   g.fillStyle = vg; g.fillRect(0, 0, S, S);
   g.restore();
   return c;
@@ -906,7 +901,7 @@ async function init() {
   const fill = new THREE.PointLight(0xf2c66b, 18, 12); fill.position.set(-3, 2, 3); scene.add(fill);
   scene.add(new THREE.AmbientLight(0xffffff, 0.25));
 
-  try { await document.fonts.load("800 58px 'Inter Tight'"); } catch { /* fallback font */ }
+  try { await Promise.all([document.fonts.load("900 77px Fraunces", "TOYCOIN.FUN"), document.fonts.load("800 50px 'JetBrains Mono'", "CA")]); } catch { /* fallback fonts */ }
   const logo = await loadImage("assets/logo.jpg");
   const faceCanvas = paintFace(logo);
 
@@ -923,8 +918,10 @@ async function init() {
   const faceMat = (tex) => new THREE.MeshPhysicalMaterial({
     // lower metalness than the rim: keeps the engraved lettering readable instead
     // of being washed out by environment reflections
-    map: tex, metalness: 0.25, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35,
-    emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.2,
+    // The painted face carries its own gold shading, so most of it is shown as painted (emissive, not
+    // tone-mapped — ACES washes the logo's red, green and gold out) and the lights only add the moving sheen.
+    map: tex, color: 0x8a8a8a, metalness: 0.2, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35,
+    emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.68, toneMapped: false,
   });
 
   const edgeTex = new THREE.CanvasTexture(paintEdge());
