@@ -31,16 +31,6 @@
     catch { toast(CFG.mint); }
   });
 
-  if (CFG.santaWallet) {
-    $$("[data-santa]").forEach((el) => (el.textContent = CFG.santaWallet));
-    $$("[data-santa-link]").forEach((a) => (a.href = "https://solscan.io/account/" + CFG.santaWallet));
-    const sp = $("#santaPill");
-    if (sp) sp.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(CFG.santaWallet); toast("Secret Santa wallet copied ✓"); }
-      catch { toast(CFG.santaWallet); }
-    });
-  }
-
   /* ---------- nav ---------- */
   const nav = $("#nav"), burger = $(".nav__burger"), drawer = $("#drawer");
   let lastY = 0;
@@ -223,7 +213,7 @@
     });
 
     // Gift tags swing in on their strings
-    gsap.from(".tag", { rotateX: -80, rotate: (i, el) => (el.classList.contains("tag--wide") ? -3 : i % 2 ? 12 : -12), opacity: 0, transformOrigin: "50% -30px", duration: 1.6, ease: "elastic.out(1, .45)", stagger: 0.09, scrollTrigger: { trigger: ".tags", start: "top 80%" } });
+    gsap.from(".tag", { rotateX: -80, rotate: (i) => (i % 2 ? 12 : -12), opacity: 0, transformOrigin: "50% -30px", duration: 1.6, ease: "elastic.out(1, .45)", stagger: 0.09, scrollTrigger: { trigger: ".tags", start: "top 80%" } });
 
     // Advent doors
     gsap.from(".door", { rotateY: -90, transformOrigin: "left center", opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: ".doors", start: "top 85%" } });

@@ -8,9 +8,6 @@ window.TOY_CONFIG = {
   // Keep it identical to TOY_MINT on the server.
   mint: "CMfGCUAbxAQsxJXPYJKK8cyPS91DXUXSajtmRSAfpump",
 
-  // Secret Santa wallet: holds the 5% of supply set aside for in-person gifting.
-  santaWallet: "5qnDSk3DJg2AMdJyG6Gfqa9tSDtGZKAGadJfUViWEUE5",
-
   // Links
   links: {
     pump: "https://pump.fun",  // becomes pump.fun/coin/<mint> automatically when mint is set
