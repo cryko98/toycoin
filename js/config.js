@@ -1,11 +1,9 @@
 /* ------------------------------------------------------------------
    TOYCOIN — site configuration (browser side)
-   The live tracker's settings (mint, charity, RPCs, API key) live server-side
-   in api/_lib/config.js / Vercel env vars — set TOY_MINT there too.
 ------------------------------------------------------------------- */
 window.TOY_CONFIG = {
   // Contract address (mint) of $TOYS on pump.fun. Leave "" until launch.
-  // Keep it identical to TOY_MINT on the server.
+  // Keep it identical to the mint in api/_lib/config.js.
   mint: "CMfGCUAbxAQsxJXPYJKK8cyPS91DXUXSajtmRSAfpump",
 
   // Links
@@ -17,7 +15,7 @@ window.TOY_CONFIG = {
     tiktok: "https://www.tiktok.com/@toycoinpf",
   },
 
-  // "≈ toys" estimate and the journey animation (keep in sync with usdPerToy on the server)
+  // the journey animation
   usdPerToy: 25,
 
   // Christmas countdown target (local time)

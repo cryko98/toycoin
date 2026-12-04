@@ -2,8 +2,8 @@
 
 **Every trade wraps a gift.** A Solana charity memecoin launched on pump.fun as a donate.gg Charity Coin — 100% of the creator rewards go to Toys for Tots.
 
-- Site: `index.html`, `css/style.css`, `js/main.js` (motion), `js/coin.js` (3D coin), `js/journey.js` (scroll-driven gift journey), `js/meter.js` (gift-tracker client), assets in `assets/`.
-- API: `api/meter.js`, a Vercel serverless function (accounting core in `api/_lib/meter-core.js`, settings in `api/_lib/config.js`).
+- Site: `index.html`, `css/style.css`, `js/main.js` (motion), `js/coin.js` (3D coin), `js/journey.js` (scroll-driven gift journey), assets in `assets/`.
+- API: `api/meter.js`, a Vercel serverless function — still deployed, but **the site no longer shows the tracker** (section and client removed in Dec 2026; `js/meter.js` is in the git history) (accounting core in `api/_lib/meter-core.js`, settings in `api/_lib/config.js`).
 
 ## Request budget (Vercel Hobby: 1M CDN requests / 30 days, shared by every project on the account)
 
@@ -12,11 +12,9 @@
   content hashes (`?v=…`) into `index.html`. `npm test` fails if you forget.
 - `vercel.json` caches the hashed CSS/JS for a year and `assets/` for a week, so repeat visitors only re-request the HTML.
   The favicon is inlined in the HTML.
-- First visit ≈ 4 requests (HTML, CSS, bundle, logo). The tracker calls `/api/meter` only while its section is on
-  screen and the tab is visible: every 15 s, and every 5 s from a hand-off to donate.gg until it is settled
-  (max. 4 min). The response is shared at the edge for 4 s, so the function runs at most ~15×/min per region.
+- First visit ≈ 4 requests (HTML, CSS, bundle, logo). The page makes no API calls.
 
-## Gift tracker — same model as the FoodCoin meal meter
+## Gift tracker API (`/api/meter`, not shown on the site) — same model as the FoodCoin meal meter
 
 Two sources, never mixed:
 
@@ -30,7 +28,7 @@ Two sources, never mixed:
 - The donate.gg config a receipt must carry is read from the coin's own donation account on-chain (or pinned with `DONATE_CONFIG_ID`).
 - Every page of receipts is read before publishing; receipts are deduplicated by receipt id (batched settlements share one tx); already-counted receipts must stay present and unchanged, otherwise the last good reading stays published.
 - Chain failures never block the settled total and vice versa. RPC failover with redacted errors.
-- The browser only calls the same-origin `/api/meter` (cached 4 s at the edge, never in the browser). Receipts that donate.gg has not settled yet are skipped, not counted.
+- `/api/meter` is cached 4 s at the edge. Receipts that donate.gg has not settled yet are skipped, not counted.
 
 Verified against a live Toys for Tots charity coin (Nov 24, 2026): the on-chain `total_donated` (51.719532802 SOL) equals the summed SOL of its 5 settled receipts exactly, and the on-chain config id matches the receipts.
 
@@ -38,8 +36,6 @@ Verified against a live Toys for Tots charity coin (Nov 24, 2026): the on-chain 
 
 1. **Vercel → Environment Variables:** `TOY_MINT` = the $TOYS contract address. Optional: `SOLANA_RPC_URLS` (e.g. add a Helius URL as backup), `DONATE_API_KEY`, `DONATE_CONFIG_ID`, `DONATE_CHARITY_ID`.
 2. **`js/config.js`:** the same `mint` (drives the CA pill and the pump.fun buy links) and `links.x`.
-
-With an empty mint the tracker shows "waiting for the contract address".
 
 The beneficiary is **Marine Toys for Tots Foundation** on donate.gg (`1756826b-8b9b-5f09-a95c-98ff34592a89`, listed as `ACTIVE_NOT_ONBOARDED`). Its settled receipts show donate.gg deducting a 20% processing fee on Charity Coin donations.
 
@@ -55,6 +51,6 @@ Preview the tracker with real data from another coin: `TOY_MINT=<mint> npm run d
 
 ## Deploy
 
-Vercel: import the repo — the static site and the `/api/meter` function deploy together. A static-only host (GitHub Pages) would serve the page, but the tracker needs the `/api` function.
+Vercel: import the repo — the static site and the `/api/meter` function deploy together. A static-only host (GitHub Pages) would serve the page too; only `/api/meter` needs Vercel.
 
 Toycoin is an independent community project, not affiliated with the Marine Toys for Tots Foundation, the U.S. Marine Corps, pump.fun or donate.gg.
