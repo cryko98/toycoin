@@ -14,7 +14,7 @@ window.TOY_CONFIG = {
     pump: "https://pump.fun",  // becomes pump.fun/coin/<mint> automatically when mint is set
     donate: "https://www.donate.gg/charities/marine-toys-for-tots-foundation",
     charity: "https://www.toysfortots.org/",
-    x: "https://x.com/toycoinpf_",
+    x: "https://x.com/toycoin_toys",
     tiktok: "https://www.tiktok.com/@toycoinpf",
   },
 
@@ -61,14 +61,6 @@ try {
     try { await navigator.clipboard.writeText(CFG.mint); toast("Contract address copied ✓"); }
     catch { toast(CFG.mint); }
   });
-
-  /* ---------- notice (visible on every load; CSS brings it in, this only dismisses it) ---------- */
-  const notice = $("#notice");
-  if (notice) {
-    const off = () => { notice.classList.add("is-off"); setTimeout(() => { notice.hidden = true; }, 500); };
-    $("#noticeClose").addEventListener("click", off);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !notice.hidden) off(); });
-  }
 
   /* ---------- nav ---------- */
   const nav = $("#nav"), burger = $(".nav__burger"), drawer = $("#drawer");
