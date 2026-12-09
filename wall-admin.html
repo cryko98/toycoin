@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="hu">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <title>Karácsonyi fal — jóváhagyás</title>
+  <title>Christmas wall — review</title>
   <style>
     :root { --red: #B3262E; --green: #1F5A3D; --cream: #FFF4E3; --gold: #D9A441; --ink: #1B2442; }
     * { box-sizing: border-box; }
@@ -36,29 +36,29 @@
 </head>
 <body>
   <form id="login" hidden>
-    <h1 style="margin:0;font-size:22px">Karácsonyi fal — jóváhagyás</h1>
-    <p class="hint" style="margin:0">Add meg az admin kulcsot. A böngésző megjegyzi ezen az eszközön.</p>
-    <input id="key" type="password" autocomplete="off" placeholder="Admin kulcs" aria-label="Admin kulcs" />
-    <button type="submit">Belépés</button>
+    <h1 style="margin:0;font-size:22px">Christmas wall — review</h1>
+    <p class="hint" style="margin:0">Enter the admin key. This browser will remember it on this device.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="Admin key" aria-label="Admin key" />
+    <button type="submit">Sign in</button>
     <p id="loginMsg" class="hint" style="margin:0;color:#B3262E"></p>
   </form>
 
   <div id="app" hidden>
     <header>
-      <h1>Karácsonyi fal — jóváhagyás</h1>
-      <button class="plain" id="refresh" type="button">Frissítés</button>
-      <button class="plain" id="logout" type="button">Kilépés</button>
+      <h1>Christmas wall — review</h1>
+      <button class="plain" id="refresh" type="button">Refresh</button>
+      <button class="plain" id="logout" type="button">Sign out</button>
     </header>
     <main>
       <p id="msg" role="status"></p>
 
-      <h2>Jóváhagyásra vár <span id="nPending"></span></h2>
-      <p class="hint">Ezeket még senki sem látja. Jóváhagyás után 1–2 percen belül megjelennek az oldalon.</p>
-      <div class="row" style="margin-bottom:14px;max-width:320px"><button class="ok" id="approveAll" type="button">Mind jóváhagyása</button></div>
+      <h2>Waiting for review <span id="nPending"></span></h2>
+      <p class="hint">Nobody can see these yet. Once approved, they appear on the site within a minute or two.</p>
+      <div class="row" style="margin-bottom:14px;max-width:320px"><button class="ok" id="approveAll" type="button">Approve all</button></div>
       <div class="grid" id="pending"></div>
 
-      <h2>A falon <span id="nApproved"></span></h2>
-      <p class="hint">Ezek láthatók az oldalon. Az eltávolítás végleges: a kép törlődik.</p>
+      <h2>On the wall <span id="nApproved"></span></h2>
+      <p class="hint">These are live on the site. Removing is permanent: the picture is deleted.</p>
       <div class="grid" id="approved"></div>
     </main>
   </div>
@@ -75,7 +75,7 @@
       let key = store.get(), busy = false;
 
       const msg = (t, bad) => { $("msg").textContent = t || ""; $("msg").classList.toggle("bad", !!bad); };
-      const when = (ms) => new Date(ms).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      const when = (ms) => new Date(ms).toLocaleString("en-GB", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
       const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
 
       async function api(body) {
@@ -85,10 +85,10 @@
           body: body ? JSON.stringify(body) : undefined,
           cache: "no-store"
         });
-        if (r.status === 401) { const e = new Error("Hibás admin kulcs."); e.auth = true; throw e; }
-        if (r.status === 429) throw new Error("Túl sok próbálkozás — várj 10 percet.");
+        if (r.status === 401) { const e = new Error("Wrong admin key."); e.auth = true; throw e; }
+        if (r.status === 429) throw new Error("Too many attempts — wait 10 minutes.");
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error === "not_configured" ? "Az admin kulcs nincs beállítva a szerveren." : j.error === "no_store" ? "A tároló nincs bekötve." : (j.message || "Hiba történt (" + r.status + ")."));
+        if (!r.ok) throw new Error(j.error === "not_configured" ? "The admin key is not set on the server." : j.error === "no_store" ? "The storage is not connected." : (j.message || "Something went wrong (" + r.status + ")."));
         return j;
       }
 
@@ -96,9 +96,9 @@
         const img = el("img", { alt: "", loading: "lazy", width: 240, height: 240 });
         if (/^(https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/|\/api\/wall\?dev=)/i.test(item.url)) img.src = item.url;
         const buttons = kind === "pending"
-          ? [el("button", { className: "ok", type: "button", textContent: "Jóváhagyás", onclick: () => act("approve", [item.id]) }),
-             el("button", { className: "no", type: "button", textContent: "Elutasítás", onclick: () => act("reject", [item.id]) })]
-          : [el("button", { className: "no", type: "button", textContent: "Eltávolítás", onclick: () => { if (confirm("Biztosan eltávolítod a falról? A kép véglegesen törlődik.")) act("remove", [item.id]); } })];
+          ? [el("button", { className: "ok", type: "button", textContent: "Approve", onclick: () => act("approve", [item.id]) }),
+             el("button", { className: "no", type: "button", textContent: "Reject", onclick: () => act("reject", [item.id]) })]
+          : [el("button", { className: "no", type: "button", textContent: "Remove", onclick: () => { if (confirm("Remove this picture from the wall? It will be deleted for good.")) act("remove", [item.id]); } })];
         return el("div", { className: "card" }, img, el("b", { textContent: item.name }), el("small", { textContent: when(item.at) }), el("div", { className: "row" }, ...buttons));
       }
 
@@ -107,26 +107,26 @@
         state = s;
         $("nPending").textContent = "(" + s.pending.length + ")";
         $("nApproved").textContent = "(" + s.approved.length + ")";
-        $("pending").replaceChildren(...(s.pending.length ? s.pending.map((x) => card(x, "pending")) : [el("div", { className: "empty", textContent: "Nincs várakozó kép." })]));
-        $("approved").replaceChildren(...(s.approved.length ? s.approved.map((x) => card(x, "approved")) : [el("div", { className: "empty", textContent: "Még üres a fal." })]));
+        $("pending").replaceChildren(...(s.pending.length ? s.pending.map((x) => card(x, "pending")) : [el("div", { className: "empty", textContent: "Nothing waiting for review." })]));
+        $("approved").replaceChildren(...(s.approved.length ? s.approved.map((x) => card(x, "approved")) : [el("div", { className: "empty", textContent: "The wall is still empty." })]));
         $("approveAll").hidden = s.pending.length < 2;
       }
       const lock = (on) => { busy = on; document.querySelectorAll("#app button").forEach((b) => (b.disabled = on)); };
 
       async function load() {
         if (busy) return;
-        lock(true); msg("Betöltés…");
+        lock(true); msg("Loading…");
         try { show(await api()); msg(""); enter(true); }
         catch (e) { if (e.auth) { store.set(""); key = ""; enter(false, e.message); } else msg(e.message, true); }
         lock(false);
       }
       async function act(action, ids) {
         if (busy) return;
-        lock(true); msg("Folyamatban…");
+        lock(true); msg("Working…");
         try {
           const r = await api({ action, ids });
           show(r);
-          msg({ approve: "Jóváhagyva", reject: "Elutasítva", remove: "Eltávolítva" }[action] + ": " + r.done + " kép.");
+          msg({ approve: "Approved", reject: "Rejected", remove: "Removed" }[action] + ": " + r.done + (r.done === 1 ? " picture." : " pictures."));
         } catch (e) { msg(e.message, true); }
         lock(false);
       }
@@ -138,7 +138,7 @@
       $("login").addEventListener("submit", (e) => { e.preventDefault(); key = $("key").value.trim(); if (!key) return; store.set(key); $("key").value = ""; enter(true); load(); });
       $("refresh").addEventListener("click", load);
       $("logout").addEventListener("click", () => { store.set(""); key = ""; enter(false); });
-      $("approveAll").addEventListener("click", () => { if (confirm("Jóváhagyod mind a(z) " + state.pending.length + " várakozó képet?")) act("approve", state.pending.map((x) => x.id)); });
+      $("approveAll").addEventListener("click", () => { if (confirm("Approve all " + state.pending.length + " waiting pictures?")) act("approve", state.pending.map((x) => x.id)); });
 
       if (key) { enter(true); load(); } else enter(false);
     })();
