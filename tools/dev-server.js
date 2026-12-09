@@ -9,6 +9,7 @@ const port = +(process.env.PORT || 5173);
 // Christmas wall, local only: pictures go to .wall-dev/ and /wall-admin.html opens with this key.
 // The real key is the WALL_ADMIN_KEY environment variable on Vercel and is never in the repo.
 process.env.WALL_ADMIN_KEY = process.env.WALL_ADMIN_KEY || 'local-dev-only-wall-key';
+const REDIRECTS = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).redirects || [];
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 
 http.createServer(async (req, res) => {
@@ -19,7 +20,8 @@ http.createServer(async (req, res) => {
     if (!name || name.startsWith('_') || !fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
     return require(file)(req, res);
   }
-  if (url === '/wall') { res.writeHead(307, { Location: '/#wall' }); return res.end(); }   // same redirect as vercel.json
+  const jump = REDIRECTS.find((r) => r.source === url);                 // section links: /wall → /#wall …
+  if (jump) { res.writeHead(307, { Location: jump.destination }); return res.end(); }
   let p = url.endsWith('/') ? url + 'index.html' : url;
   if (p === '/admin') p = '/wall-admin.html';        // same rewrite as vercel.json
   const f = path.join(root, p);

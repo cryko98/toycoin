@@ -25,3 +25,14 @@ test('every source and the bundle parse as JavaScript (a syntax error would stop
     assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }), `${f} has a syntax error`);
   }
 });
+
+test('every section has a direct link (toycoin.fun/wall → /#wall) and none points at a section that is gone', () => {
+  const sections = [...html.matchAll(/<section[^>]*\sid="([a-z-]+)"/g)].map((m) => m[1]).filter((id) => id !== 'top');
+  const redirects = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).redirects;
+  assert.ok(sections.length >= 8);
+  for (const id of sections) {
+    assert.ok(redirects.some((r) => r.source === `/${id}` && r.destination === `/#${id}` && r.permanent === false), `no direct link for #${id}`);
+    assert.ok(!fs.existsSync(path.join(root, id)) && !fs.existsSync(path.join(root, `${id}.html`)), `/${id} is also a file`);
+  }
+  for (const r of redirects) assert.ok(sections.includes(r.destination.replace('/#', '')), `${r.source} points nowhere`);
+});

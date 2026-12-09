@@ -4,7 +4,14 @@
     { "source": "/admin", "destination": "/wall-admin.html" }
   ],
   "redirects": [
-    { "source": "/wall", "destination": "/#wall", "permanent": false }
+    { "source": "/journey", "destination": "/#journey", "permanent": false },
+    { "source": "/tracker", "destination": "/#tracker", "permanent": false },
+    { "source": "/how", "destination": "/#how", "permanent": false },
+    { "source": "/charity", "destination": "/#charity", "permanent": false },
+    { "source": "/tokenomics", "destination": "/#tokenomics", "permanent": false },
+    { "source": "/wall", "destination": "/#wall", "permanent": false },
+    { "source": "/countdown", "destination": "/#countdown", "permanent": false },
+    { "source": "/faq", "destination": "/#faq", "permanent": false }
   ],
   "headers": [
     {

@@ -26,6 +26,6 @@ window.TOY_CONFIG = {
 
   // Christmas wall: the post that "Share on X" starts with. {x} becomes the handle from links.x above.
   wall: {
-    shareText: "My frame is up on the Toycoin Christmas Wall 🎄🧸\n\n$TOYS sends 100% of its creator rewards to Toys for Tots.\n\nHang yours 👉 toycoin.fun\n@{x}",
+    shareText: "My frame is up on the Toycoin Christmas Wall 🎄🧸\n\n$TOYS sends 100% of its creator rewards to Toys for Tots.\n\nHang yours 👉 toycoin.fun/wall\n@{x}",
   },
 };

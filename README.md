@@ -54,6 +54,10 @@ npm test
 
 Preview the tracker with real data from another coin: `TOY_MINT=<mint> npm run dev`.
 
+## Direct links
+
+Every section has its own address, a redirect in `vercel.json` to its anchor: `/journey`, `/tracker`, `/how`, `/charity`, `/tokenomics`, `/wall`, `/countdown`, `/faq`. A new `<section id>` needs a line there (a test checks it).
+
 ## Christmas wall
 
 Holders upload a picture, it gets a Toycoin frame and hangs on the wall (`#wall`) straight away. No wallet, no account.
