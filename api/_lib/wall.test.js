@@ -188,7 +188,7 @@ test('endpoints: upload → public list → remove, with the guards in place', a
   delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.VERCEL;
   process.env.WALL_ADMIN_KEY = 'test-key-0123456789abcdef';
   const wall = require('../wall');
-  const admin = require('../wall-admin');
+  const admin = wall;                                   // the admin door is part of the same function
   const origin = { origin: 'https://toy.test', 'content-type': 'application/json' };
   const key = { 'x-admin-key': process.env.WALL_ADMIN_KEY };
   const img = b64(fakeJpeg());
@@ -223,37 +223,42 @@ test('endpoints: upload → public list → remove, with the guards in place', a
   assert.deepStrictEqual(r.body.frames.map((f) => f.name), ['Other visitor', 'Three', 'Two', 'One']);
 
   // looking after the wall needs the key
-  assert.strictEqual((await call(admin, { url: '/api/wall-admin' })).status, 401);
-  assert.strictEqual((await call(admin, { url: '/api/wall-admin', headers: { 'x-admin-key': 'wrong-key-0123456789abcdef' } })).status, 401);
-  assert.strictEqual((await call(admin, { method: 'POST', url: '/api/wall-admin', body: { action: 'remove', ids: [ids[1]] } })).status, 401);
-  r = await call(admin, { url: '/api/wall-admin', headers: key });
+  assert.strictEqual((await call(admin, { url: '/api/wall?admin=1' })).status, 401);
+  assert.strictEqual((await call(admin, { url: '/api/wall?admin=1', headers: { 'x-admin-key': 'wrong-key-0123456789abcdef' } })).status, 401);
+  assert.strictEqual((await call(admin, { method: 'POST', url: '/api/wall?admin=1', body: { action: 'remove', ids: [ids[1]] } })).status, 401);
+  r = await call(admin, { url: '/api/wall?admin=1', headers: key });
   assert.strictEqual(r.status, 200);
   assert.strictEqual(r.body.pending.length, 0);
   assert.strictEqual(r.body.approved.length, 4);
   assert.strictEqual(r.headers['cache-control'], 'no-store');
 
-  r = await call(admin, { method: 'POST', url: '/api/wall-admin', headers: key, body: { action: 'remove', ids: [ids[1]] } });
+  r = await call(admin, { method: 'POST', url: '/api/wall?admin=1', headers: key, body: { action: 'remove', ids: [ids[1]] } });
   assert.strictEqual(r.status, 200);
   assert.strictEqual(r.body.done, 1);
   assert.deepStrictEqual(r.body.approved.map((x) => x.name), ['Other visitor', 'Three', 'One']);
-  assert.strictEqual((await call(admin, { method: 'POST', url: '/api/wall-admin', headers: key, body: { action: 'remove', ids: [] } })).status, 400);
+  assert.strictEqual((await call(admin, { method: 'POST', url: '/api/wall?admin=1', headers: key, body: { action: 'remove', ids: [] } })).status, 400);
+
+  // the public list follows the removal at once (same instance), with no hole left behind
+  r = await call(wall);
+  assert.deepStrictEqual(r.body.frames.map((f) => f.name), ['Other visitor', 'Three', 'One']);
+  assert.ok(!('pending' in r.body) && !('approved' in r.body));
 
   // the stored picture is served back (dev store only) and nothing else is reachable through that door
-  const picture = await call(wall, { url: r.body.approved[0].url });
+  const picture = await call(wall, { url: r.body.frames[0].url });
   assert.strictEqual(picture.status, 200);
   assert.strictEqual(picture.headers['content-type'], 'image/jpeg');
   assert.strictEqual((await call(wall, { url: '/api/wall?dev=' + encodeURIComponent('wall/index.json') })).status, 404);
   assert.strictEqual((await call(wall, { url: '/api/wall?dev=' + encodeURIComponent('wall/a/../../package.json') })).status, 404);
 
   // too many wrong keys from one address locks that address out for a while
-  for (let i = 0; i < 8; i++) await call(admin, { url: '/api/wall-admin', headers: { 'x-real-ip': '10.9.9.9', 'x-admin-key': 'wrong-key-0123456789abcdef' } });
-  assert.strictEqual((await call(admin, { url: '/api/wall-admin', headers: Object.assign({ 'x-real-ip': '10.9.9.9' }, key) })).status, 429);
+  for (let i = 0; i < 8; i++) await call(admin, { url: '/api/wall?admin=1', headers: { 'x-real-ip': '10.9.9.9', 'x-admin-key': 'wrong-key-0123456789abcdef' } });
+  assert.strictEqual((await call(admin, { url: '/api/wall?admin=1', headers: Object.assign({ 'x-real-ip': '10.9.9.9' }, key) })).status, 429);
 });
 
 test('without a key configured the admin endpoint is closed', async () => {
   const saved = process.env.WALL_ADMIN_KEY;
   delete process.env.WALL_ADMIN_KEY;
-  const admin = require('../wall-admin');
-  assert.strictEqual((await call(admin, { url: '/api/wall-admin', headers: { 'x-admin-key': '' } })).status, 503);
+  const admin = require('../wall');
+  assert.strictEqual((await call(admin, { url: '/api/wall?admin=1', headers: { 'x-admin-key': '' } })).status, 503);
   process.env.WALL_ADMIN_KEY = saved;
 });

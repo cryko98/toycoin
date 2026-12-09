@@ -4,7 +4,8 @@
  *
  *   GET   the approved frames (one shared, CDN-cached reading for every visitor)
  *   POST  a visitor's picture { image: 240×240 JPEG as base64, name? } → goes on the wall straight away.
- *         The owner reviews afterwards and removes pictures in /wall-admin.html.
+ *         The owner reviews afterwards and removes pictures in /wall-admin.html, which talks to
+ *         /api/wall?admin (api/_lib/wall-admin.js, key required).
  *
  * Storage and the free-plan budget: api/_lib/wall-store.js. Rules: api/_lib/wall-core.js.
  */
@@ -12,8 +13,11 @@ const core = require('./_lib/wall-core');
 const service = require('./_lib/wall-service');
 const { getStore } = require('./_lib/wall-store');
 const { send, readJson, clientIp, sameOrigin } = require('./_lib/wall-http');
+const admin = require('./_lib/wall-admin');
 
-const INDEX_TTL = 30 * 1000;
+// Uploads and removals handled by this instance update its copy at once; this is only how long an instance
+// that did not see the change keeps its copy (the stored list is itself cached for as long, see wall-service.js).
+const INDEX_TTL = 5 * 60 * 1000;
 const HOUR = 3600 * 1000;
 // per instance; the store's own monthly quota is the hard stop (Hobby never bills for overage)
 const perIp = core.makeLimiter({ limit: 3, windowMs: HOUR });
@@ -38,9 +42,14 @@ module.exports = async function handler(req, res) {
   let store;
   try { store = getStore(); } catch (e) { console.error('[wall] store unavailable:', e.message); store = null; }
 
+  const query = new URL(req.url, 'http://x').searchParams;
+  if (query.has('admin')) {
+    return admin(req, res, store, (state) => { memo.index = core.publicIndex(state.approved); memo.at = Date.now(); });
+  }
+
   if (req.method === 'GET' || req.method === 'HEAD') {
     // local development only: the disk driver's pictures are served through here
-    const dev = store && store.kind === 'disk' && new URL(req.url, 'http://x').searchParams.get('dev');
+    const dev = store && store.kind === 'disk' && query.get('dev');
     if (dev) {
       const buf = /^wall\/[ap]\/[^/]+\.jpg$/.test(dev) ? await store.read(dev) : null;
       if (!buf) { res.statusCode = 404; return res.end(); }
@@ -50,7 +59,7 @@ module.exports = async function handler(req, res) {
     if (!store) return send(res, 200, Object.assign(core.publicIndex([]), { open: false }), { 'Cache-Control': 'public, max-age=0, s-maxage=30' });
     try {
       const index = await list(store);
-      // shared by every visitor for half a minute: a new or removed picture shows everywhere within a minute or two
+      // shared by every visitor for half a minute: a new or removed picture normally shows everywhere within a minute
       // (Vercel's CDN keeps s-maxage / stale-while-revalidate to itself; the local dev server has no CDN, so nothing is cached there)
       return send(res, 200, Object.assign({}, index, { open: true }), { 'Cache-Control': store.kind === 'disk' ? 'no-store' : 'public, max-age=0, s-maxage=30, stale-while-revalidate=120' });
     } catch {

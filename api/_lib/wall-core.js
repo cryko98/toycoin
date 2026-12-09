@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Christmas wall — pure rules (no I/O), shared by api/wall.js, api/wall-admin.js and the tests.
+ * Christmas wall — pure rules (no I/O), shared by api/wall.js, api/_lib/wall-admin.js and the tests.
  *
  * A picture lives in the store under a pathname that carries everything we know about it:
  *

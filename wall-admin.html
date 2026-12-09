@@ -81,7 +81,7 @@
       const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
 
       async function api(body) {
-        const r = await fetch("/api/wall-admin", {
+        const r = await fetch("/api/wall?admin=1", {
           method: body ? "POST" : "GET",
           headers: Object.assign({ "x-admin-key": key }, body ? { "Content-Type": "application/json" } : {}),
           body: body ? JSON.stringify(body) : undefined,

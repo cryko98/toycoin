@@ -1,5 +1,5 @@
 'use strict';
-/* Christmas wall — request helpers shared by api/wall.js and api/wall-admin.js. */
+/* Christmas wall — request helpers shared by api/wall.js and api/_lib/wall-admin.js. */
 const { WallError } = require('./wall-core');
 
 function send(res, status, body, headers = {}) {

@@ -19,10 +19,12 @@ async function adminState(store) {
   return core.splitListing(await store.list('wall/'));
 }
 
-// write wall/index.json from what is actually in the approved folder
+// Write wall/index.json from what is actually in the approved folder. Cached for 5 minutes at the store's CDN:
+// each uncached read counts against the free plan's 10,000 reads a month, and the instance that made the change
+// does not need to read it back (api/wall.js keeps its own copy).
 async function publish(store, approved, now = Date.now()) {
   const index = core.publicIndex(approved, now);
-  await store.put(core.INDEX, Buffer.from(JSON.stringify(index)), { contentType: 'application/json', maxAge: 60, overwrite: true });
+  await store.put(core.INDEX, Buffer.from(JSON.stringify(index)), { contentType: 'application/json', maxAge: 300, overwrite: true });
   return index;
 }
 
