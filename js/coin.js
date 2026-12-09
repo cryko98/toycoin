@@ -77,10 +77,12 @@ function paintFace(logo) {
   g.beginPath(); g.arc(C, C, C * 0.736, 0, Math.PI * 2); g.fillStyle = lip; g.fill();
 
   // the original logo, set into the recessed red medallion (its artwork is centred on 627 × 635 of 1254)
-  const MED = C * 0.718, k = (0.83 * C) / 614;
+  // Sized from the canvas, never from logo.width/height: a browser that reports a different intrinsic size
+  // (seen on one phone: the bear came out a few pixels wide) still gets the logo at full size.
+  const MED = C * 0.718, D = 1254 * ((0.83 * C) / 614);
   g.save(); g.beginPath(); g.arc(C, C, MED, 0, Math.PI * 2); g.clip();
   g.fillStyle = "#AB0F1D"; g.fillRect(0, 0, S, S);
-  g.drawImage(logo, C - (logo.width / 2) * k, C + 2.5 - logo.height * (635 / 1254) * k, logo.width * k, logo.height * k);
+  g.drawImage(logo, C - D / 2, C + 2.5 - D * (635 / 1254), D, D);
   const vg = g.createRadialGradient(C, C + 22, C * 0.736 * 0.86, C, C + 22, C * 0.736);
   vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.42)");
   g.fillStyle = vg; g.fillRect(0, 0, S, S);
