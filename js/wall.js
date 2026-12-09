@@ -1,7 +1,7 @@
 /* =====================================================================
    TOYCOIN — Christmas wall
-   Holders' framed pictures (approved ones, from /api/wall), and the dialog
-   that frames a visitor's picture, sends it for review and shares it on X.
+   Holders' framed pictures (from /api/wall), and the dialog that frames a
+   visitor's picture, hangs it on the wall and shares it on X.
 
    The picture never leaves the browser at full size: it is cropped to a
    240 × 240 JPEG for the wall; the 1080 × 1080 share card is made locally.
@@ -15,6 +15,8 @@
   const WALL = CFG.wall || {};
   const $ = (id) => document.getElementById(id);
   const PAGE = 35, SIZE = 240, CARD = 1080, MAX_BYTES = 58 * 1024, MINE = "toyWallMine";
+  // the visitor's own new frame is shown from this browser until the shared (cached) list catches up
+  const MINE_FOR = 5 * 60 * 1000;
   const handle = (String((CFG.links || {}).x || "").split("/").filter(Boolean).pop() || "toycoin_toys").replace(/^@/, "");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -29,22 +31,23 @@
   const readMine = () => {
     try {
       const m = JSON.parse(localStorage.getItem(MINE) || "null");
-      if (m && typeof m.id === "string" && /^data:image\/jpeg;base64,/.test(m.url) && Date.now() - m.at < 7 * 864e5) return m;
+      if (m && typeof m.id === "string" && /^data:image\/jpeg;base64,/.test(m.url) && Date.now() - m.at < MINE_FOR) return m;
     } catch { /* private mode, bad JSON */ }
     return null;
   };
   const saveMine = (m) => { try { m ? localStorage.setItem(MINE, JSON.stringify(m)) : localStorage.removeItem(MINE); } catch { /* storage unavailable */ } };
 
-  function frameEl({ name, url, pending }) {
+  function frameEl({ name, url }) {
     const li = el("li", "frame");
     const pic = el("span", "frame__pic");
     const img = new Image();
     img.width = img.height = SIZE; img.loading = "lazy"; img.decoding = "async";
     img.alt = name + "’s picture";
+    // a picture that was taken down but is still in a cached list: drop its frame, the rest close up
+    img.onerror = () => { const n = frames.length; frames = frames.filter((f) => f.url !== url); if (frames.length < n) render(); };
     img.src = url;
     pic.append(img, el("span", "frame__badge"));
     li.append(pic);
-    if (pending) li.append(el("span", "frame__tag", "In review"));
     const h = /^@([A-Za-z0-9_]{1,15})$/.exec(name);
     const cap = el(h ? "a" : "span", "frame__name", name);
     if (h) { cap.href = "https://x.com/" + h[1]; cap.target = "_blank"; cap.rel = "noopener nofollow"; }
@@ -64,15 +67,16 @@
   function render() {
     const items = [emptyEl("Add yours")];
     const mine = readMine();
-    if (mine && frames.some((f) => f.id === mine.id)) saveMine(null);          // approved: the real one takes over
-    else if (mine) items.push(frameEl({ name: mine.name, url: mine.url, pending: true }));
+    if (mine && frames.some((f) => f.id === mine.id)) saveMine(null);          // the shared list has it now
+    else if (mine) items.push(frameEl({ name: mine.name, url: mine.url }));
     frames.slice(0, shown).forEach((f) => items.push(frameEl(f)));
     while (items.length < 6) items.push(emptyEl("Reserved"));                  // the wall never looks bare
     grid.replaceChildren(...items);
     more.hidden = frames.length <= shown;
-    note.textContent = (frames.length
-      ? frames.length + (frames.length === 1 ? " frame" : " frames") + " on the wall so far. "
-      : "Be the first one on the wall. ") + "Every picture is reviewed before it goes up.";
+    const n = frames.length + (items.length > 1 && mine && !frames.some((f) => f.id === mine.id) ? 1 : 0);
+    note.textContent = n
+      ? n + (n === 1 ? " frame" : " frames") + " on the wall so far. Yours goes up the moment you add it."
+      : "Be the first one on the wall — your frame goes up the moment you add it.";
   }
 
   async function load() {
@@ -237,7 +241,7 @@
   function setReady(ready) {
     shareBtn.disabled = saveBtn.disabled = !ready;
     sendBtn.disabled = !ready || !wallOpen || sending || sentFor === photo;
-    sendBtn.textContent = sentFor && sentFor === photo ? "On its way ✓" : sending ? "Hanging…" : "Hang it on the wall";
+    sendBtn.textContent = sentFor && sentFor === photo ? "On the wall ✓" : sending ? "Hanging…" : "Hang it on the wall";
   }
 
   file.addEventListener("change", async () => {
@@ -273,7 +277,7 @@
       sentFor = mine;
       saveMine({ id: j.id, name: j.name || displayName() || "Toy holder", url: image, at: Date.now() });
       render();
-      say("Sent! It goes up after a quick review. Now show it off — share it on X.");
+      say("It’s on the wall! Now show it off — share it on X.");
     } catch (err) {
       say(err && err.message && !/fetch|network/i.test(err.message) ? err.message : "Couldn’t reach the wall — check your connection and try again.", true);
     }

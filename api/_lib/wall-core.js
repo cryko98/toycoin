@@ -4,8 +4,9 @@
  *
  * A picture lives in the store under a pathname that carries everything we know about it:
  *
- *   wall/p/<id>.<name>.jpg   waiting for review ("pending") — never listed publicly
- *   wall/a/<id>.<name>.jpg   approved — listed in wall/index.json, which is what the site reads
+ *   wall/a/<id>.<name>.jpg   on the wall — listed in wall/index.json, which is what the site reads
+ *   wall/p/<id>.<name>.jpg   held back for review ("pending"), never listed publicly. Not used while
+ *                            pictures go up straight away; kept so review-first can be switched back on
  *
  *   <id>   = <ms timestamp, base36>-<16 random hex>   (sortable by time, not guessable)
  *   <name> = base64url of the display name

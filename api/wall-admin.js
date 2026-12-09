@@ -1,11 +1,12 @@
 'use strict';
 /*
- * /api/wall-admin — moderation of the Christmas wall (used by /wall-admin.html).
+ * /api/wall-admin — looking after the Christmas wall (used by /wall-admin.html). Pictures are public as soon as
+ * they are uploaded; this is where the owner removes the ones that should not be there.
  * Every request needs the key from the WALL_ADMIN_KEY environment variable in the x-admin-key header.
  *
  *   GET                                   → { pending: [...], approved: [...] }
  *   POST { action, ids }                  → same, after the change
- *        action = approve | reject | remove | rebuild
+ *        action = remove | rebuild   (approve | reject for pictures held back in wall/p/, unused for now)
  */
 const core = require('./_lib/wall-core');
 const service = require('./_lib/wall-service');

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
-  <title>Christmas wall — review</title>
+  <title>Christmas wall — admin</title>
   <style>
     :root { --red: #B3262E; --green: #1F5A3D; --cream: #FFF4E3; --gold: #D9A441; --ink: #1B2442; }
     * { box-sizing: border-box; }
@@ -36,7 +36,7 @@
 </head>
 <body>
   <form id="login" hidden>
-    <h1 style="margin:0;font-size:22px">Christmas wall — review</h1>
+    <h1 style="margin:0;font-size:22px">Christmas wall — admin</h1>
     <p class="hint" style="margin:0">Enter the admin key. This browser will remember it on this device.</p>
     <input id="key" type="password" autocomplete="off" placeholder="Admin key" aria-label="Admin key" />
     <button type="submit">Sign in</button>
@@ -45,21 +45,23 @@
 
   <div id="app" hidden>
     <header>
-      <h1>Christmas wall — review</h1>
+      <h1>Christmas wall — admin</h1>
       <button class="plain" id="refresh" type="button">Refresh</button>
       <button class="plain" id="logout" type="button">Sign out</button>
     </header>
     <main>
       <p id="msg" role="status"></p>
 
-      <h2>Waiting for review <span id="nPending"></span></h2>
-      <p class="hint">Nobody can see these yet. Once approved, they appear on the site within a minute or two.</p>
-      <div class="row" style="margin-bottom:14px;max-width:320px"><button class="ok" id="approveAll" type="button">Approve all</button></div>
-      <div class="grid" id="pending"></div>
-
       <h2>On the wall <span id="nApproved"></span></h2>
-      <p class="hint">These are live on the site. Removing is permanent: the picture is deleted.</p>
+      <p class="hint">Newest first. Every picture goes live the moment it is uploaded. Remove anything that shouldn’t be here: it is deleted for good, and the frames after it move up — no gap is left. The site follows within a minute or two.</p>
       <div class="grid" id="approved"></div>
+
+      <section id="pendingBox" hidden>
+        <h2>Held back <span id="nPending"></span></h2>
+        <p class="hint">Not visible on the site.</p>
+        <div class="row" style="margin-bottom:14px;max-width:320px"><button class="ok" id="approveAll" type="button">Approve all</button></div>
+        <div class="grid" id="pending"></div>
+      </section>
     </main>
   </div>
 
@@ -98,7 +100,7 @@
         const buttons = kind === "pending"
           ? [el("button", { className: "ok", type: "button", textContent: "Approve", onclick: () => act("approve", [item.id]) }),
              el("button", { className: "no", type: "button", textContent: "Reject", onclick: () => act("reject", [item.id]) })]
-          : [el("button", { className: "no", type: "button", textContent: "Remove", onclick: () => { if (confirm("Remove this picture from the wall? It will be deleted for good.")) act("remove", [item.id]); } })];
+          : [el("button", { className: "no", type: "button", textContent: "Remove", onclick: () => { if (confirm("Remove “" + item.name + "” from the wall? The picture is deleted for good.")) act("remove", [item.id]); } })];
         return el("div", { className: "card" }, img, el("b", { textContent: item.name }), el("small", { textContent: when(item.at) }), el("div", { className: "row" }, ...buttons));
       }
 
@@ -110,6 +112,7 @@
         $("pending").replaceChildren(...(s.pending.length ? s.pending.map((x) => card(x, "pending")) : [el("div", { className: "empty", textContent: "Nothing waiting for review." })]));
         $("approved").replaceChildren(...(s.approved.length ? s.approved.map((x) => card(x, "approved")) : [el("div", { className: "empty", textContent: "The wall is still empty." })]));
         $("approveAll").hidden = s.pending.length < 2;
+        $("pendingBox").hidden = !s.pending.length;
       }
       const lock = (on) => { busy = on; document.querySelectorAll("#app button").forEach((b) => (b.disabled = on)); };
 

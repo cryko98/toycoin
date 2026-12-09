@@ -103,49 +103,65 @@ test('sameKey needs the exact key and a real one', () => {
   assert.ok(!core.sameKey('short', 'short'));                                                 // too short to be a key
 });
 
-test('an upload stays hidden until approved; reject and remove delete it', async () => {
+test('an upload is on the wall at once; removing one closes the gap', async () => {
   const store = tmpStore();
   const img = b64(fakeJpeg());
   const one = await service.submit(store, { image: img, name: 'First' }, 1000);
   const two = await service.submit(store, { image: img, name: '@second' }, 2000);
   const three = await service.submit(store, { image: img }, 3000);
+  assert.ok(one.url && one.index.count === 1 && three.index.count === 3);
 
-  assert.deepStrictEqual((await service.readIndex(store)).frames, []);                         // nothing public yet
-  let s = await service.adminState(store);
-  assert.deepStrictEqual(s.pending.map((x) => x.name), [core.DEFAULT_NAME, '@second', 'First']); // newest first
-  assert.strictEqual(s.approved.length, 0);
-
-  let r = await service.moderate(store, 'approve', [one.id, two.id], 5000);
-  assert.strictEqual(r.done, 2);
-  assert.deepStrictEqual(r.state.pending.map((x) => x.id), [three.id]);
   let index = await service.readIndex(store);
-  assert.deepStrictEqual(index.frames.map((f) => f.name), ['@second', 'First']);
-  assert.strictEqual(index.count, 2);
+  assert.deepStrictEqual(index.frames.map((f) => f.name), [core.DEFAULT_NAME, '@second', 'First']);   // newest first
   assert.ok(index.frames.every((f) => f.url && !('pathname' in f)));
-  assert.ok((await store.read(core.pathFor('approved', one.id, 'First'))).length > 0);
-  assert.strictEqual(await store.read(core.pathFor('pending', one.id, 'First')), null);       // moved, not copied
+  let s = await service.adminState(store);
+  assert.strictEqual(s.pending.length, 0);
+  assert.strictEqual(s.approved.length, 3);
 
-  r = await service.moderate(store, 'reject', [three.id]);
-  assert.strictEqual(r.done, 1);
-  assert.strictEqual(r.state.pending.length, 0);
-
-  r = await service.moderate(store, 'remove', [one.id]);
+  // remove the middle one: it is deleted and the list has no hole where it was
+  let r = await service.moderate(store, 'remove', [two.id]);
   assert.strictEqual(r.done, 1);
   index = await service.readIndex(store);
-  assert.deepStrictEqual(index.frames.map((f) => f.name), ['@second']);
+  assert.deepStrictEqual(index.frames.map((f) => f.name), [core.DEFAULT_NAME, 'First']);
+  assert.strictEqual(index.count, 2);
+  assert.strictEqual(await store.read(core.pathFor('approved', two.id, '@second')), null);
 
-  // approving something that is not pending changes nothing
-  r = await service.moderate(store, 'approve', [one.id]);
+  // removing something that is not there changes nothing
+  r = await service.moderate(store, 'remove', [two.id]);
   assert.strictEqual(r.done, 0);
-  await assert.rejects(service.moderate(store, 'approve', []), core.WallError);
-  await assert.rejects(service.moderate(store, 'approve', ['../../etc']), core.WallError);
-  await assert.rejects(service.moderate(store, 'nuke', [two.id]), core.WallError);
+  await assert.rejects(service.moderate(store, 'remove', []), core.WallError);
+  await assert.rejects(service.moderate(store, 'remove', ['../../etc']), core.WallError);
+  await assert.rejects(service.moderate(store, 'nuke', [one.id]), core.WallError);
+});
+
+test('uploads arriving together all end up on the wall', async () => {
+  const store = tmpStore();
+  const img = b64(fakeJpeg());
+  await Promise.all(Array.from({ length: 6 }, (_, i) => service.submit(store, { image: img, name: 'N' + i }, 1000 + i)));
+  const index = await service.readIndex(store);
+  assert.deepStrictEqual(index.frames.map((f) => f.name), ['N5', 'N4', 'N3', 'N2', 'N1', 'N0']);
+});
+
+test('pictures held back in wall/p/ stay hidden until approved (review-first, unused for now)', async () => {
+  const store = tmpStore();
+  const id = core.makeId(1000);
+  await store.put(core.pathFor('pending', id, 'Held'), fakeJpeg(), {});
+  await service.moderate(store, 'rebuild');
+  assert.deepStrictEqual((await service.readIndex(store)).frames, []);
+  let r = await service.moderate(store, 'approve', [id]);
+  assert.strictEqual(r.done, 1);
+  assert.deepStrictEqual((await service.readIndex(store)).frames.map((f) => f.name), ['Held']);
+  assert.strictEqual(await store.read(core.pathFor('pending', id, 'Held')), null);            // moved, not copied
+  const id2 = core.makeId(2000);
+  await store.put(core.pathFor('pending', id2, 'Nope'), fakeJpeg(), {});
+  r = await service.moderate(store, 'reject', [id2]);
+  assert.strictEqual(r.done, 1);
+  assert.strictEqual(r.state.pending.length, 0);
 });
 
 test('rebuild republishes the index from what is really in the store', async () => {
   const store = tmpStore();
-  const a = await service.submit(store, { image: b64(fakeJpeg()), name: 'Kept' }, 1000);
-  await service.moderate(store, 'approve', [a.id]);
+  await service.submit(store, { image: b64(fakeJpeg()), name: 'Kept' }, 1000);
   await store.put(core.INDEX, Buffer.from('{broken'), {});
   assert.deepStrictEqual((await service.readIndex(store)).frames, []);                         // broken index → empty, not a crash
   await service.moderate(store, 'rebuild');
@@ -167,7 +183,7 @@ function call(handler, { method = 'GET', url = '/api/wall', headers = {}, body }
   });
 }
 
-test('endpoints: upload → moderate → public list, with the guards in place', async () => {
+test('endpoints: upload → public list → remove, with the guards in place', async () => {
   process.env.WALL_DEV_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'toywall-http-'));
   delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.VERCEL;
   process.env.WALL_ADMIN_KEY = 'test-key-0123456789abcdef';
@@ -180,7 +196,7 @@ test('endpoints: upload → moderate → public list, with the guards in place',
   let r = await call(wall);
   assert.strictEqual(r.status, 200);
   assert.deepStrictEqual(r.body.frames, []);
-  assert.match(r.headers['cache-control'], /s-maxage=60/);
+  assert.strictEqual(r.headers['cache-control'], 'no-store');                                  // dev store: no CDN in front
 
   // guards
   assert.strictEqual((await call(wall, { method: 'POST', body: { image: img } })).status, 403);                                   // no Origin
@@ -202,22 +218,25 @@ test('endpoints: upload → moderate → public list, with the guards in place',
   r = await call(wall, { method: 'POST', headers: Object.assign({ 'x-real-ip': '10.0.0.2' }, origin), body: { image: img, name: 'Other visitor' } });
   assert.strictEqual(r.status, 201);
 
-  // moderation needs the key
+  // every accepted upload is public straight away, newest first
+  r = await call(wall);
+  assert.deepStrictEqual(r.body.frames.map((f) => f.name), ['Other visitor', 'Three', 'Two', 'One']);
+
+  // looking after the wall needs the key
   assert.strictEqual((await call(admin, { url: '/api/wall-admin' })).status, 401);
   assert.strictEqual((await call(admin, { url: '/api/wall-admin', headers: { 'x-admin-key': 'wrong-key-0123456789abcdef' } })).status, 401);
+  assert.strictEqual((await call(admin, { method: 'POST', url: '/api/wall-admin', body: { action: 'remove', ids: [ids[1]] } })).status, 401);
   r = await call(admin, { url: '/api/wall-admin', headers: key });
   assert.strictEqual(r.status, 200);
-  assert.strictEqual(r.body.pending.length, 4);
-  assert.strictEqual(r.body.approved.length, 0);
+  assert.strictEqual(r.body.pending.length, 0);
+  assert.strictEqual(r.body.approved.length, 4);
   assert.strictEqual(r.headers['cache-control'], 'no-store');
 
-  r = await call(admin, { method: 'POST', url: '/api/wall-admin', headers: key, body: { action: 'approve', ids: [ids[0], ids[2]] } });
+  r = await call(admin, { method: 'POST', url: '/api/wall-admin', headers: key, body: { action: 'remove', ids: [ids[1]] } });
   assert.strictEqual(r.status, 200);
-  assert.strictEqual(r.body.done, 2);
-  assert.deepStrictEqual(r.body.approved.map((x) => x.name), ['Three', 'One']);
-  r = await call(admin, { method: 'POST', url: '/api/wall-admin', headers: key, body: { action: 'reject', ids: [ids[1]] } });
-  assert.strictEqual(r.body.pending.length, 1);
-  assert.strictEqual((await call(admin, { method: 'POST', url: '/api/wall-admin', headers: key, body: { action: 'approve', ids: [] } })).status, 400);
+  assert.strictEqual(r.body.done, 1);
+  assert.deepStrictEqual(r.body.approved.map((x) => x.name), ['Other visitor', 'Three', 'One']);
+  assert.strictEqual((await call(admin, { method: 'POST', url: '/api/wall-admin', headers: key, body: { action: 'remove', ids: [] } })).status, 400);
 
   // the stored picture is served back (dev store only) and nothing else is reachable through that door
   const picture = await call(wall, { url: r.body.approved[0].url });

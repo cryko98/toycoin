@@ -56,20 +56,24 @@ Preview the tracker with real data from another coin: `TOY_MINT=<mint> npm run d
 
 ## Christmas wall
 
-Holders upload a picture, it gets a Toycoin frame and — after review — hangs on the wall (`#wall`). No wallet, no account.
+Holders upload a picture, it gets a Toycoin frame and hangs on the wall (`#wall`) straight away. No wallet, no account.
+The owner looks through the wall afterwards and removes what should not be there.
 
 - **In the browser** (`js/wall.js`): the picture is cropped to a 240 × 240 JPEG for the wall, and a 1080 × 1080 share card
   is drawn locally. "Share on X" opens a post with the text from `wall.shareText` in `js/config.js`; on phones the picture
   goes along through the share sheet, elsewhere it is copied and downloaded for the visitor to attach (X can't take a
   picture from a link).
-- **`POST /api/wall`** stores the upload as *pending*. Nothing a visitor uploads is public until it is approved.
-  Guards: same-origin only, exact size and format checks, 3 uploads per hour per address.
-- **`GET /api/wall`** returns the approved frames (CDN-cached for a minute; the page asks once, when the wall nears the screen).
-- **Moderation**: `/wall-admin.html#<key>` — approve, reject, remove. The key is the `WALL_ADMIN_KEY` environment variable
-  on Vercel (never in the repo); change it there to revoke the link.
+- **`POST /api/wall`** puts the picture on the wall. Guards: same-origin only, exact size and format checks,
+  3 uploads per hour per address, 40 per hour and 200 per day overall (per server instance).
+- **`GET /api/wall`** returns the frames, newest first (CDN-cached for 30 s; the page asks once, when the wall nears the screen).
+- **Looking after it**: `/wall-admin.html#<key>` lists every picture with a Remove button. Removing deletes the picture
+  and republishes the list, so the frames after it move up. The key is the `WALL_ADMIN_KEY` environment variable on
+  Vercel (never in the repo); change it there to revoke the link.
 - **Storage**: a public Vercel Blob store connected to the project (`BLOB_READ_WRITE_TOKEN`). Free-plan budget per month:
-  1 GB, 2,000 uploads/approvals-type operations, 10 GB transfer — a pending picture costs 1 operation, an approval 3.
-  Layout: `wall/p/` pending, `wall/a/` approved, `wall/index.json` the published list (rebuilt on every moderation).
+  1 GB, 2,000 write-type operations, 10 GB transfer. An upload costs 3 operations (picture, listing, list), a removal 2,
+  opening the admin page 1 — roughly 600 uploads a month.
+  Layout: `wall/a/` pictures on the wall, `wall/index.json` the published list (rewritten from a listing on every change).
+  `wall/p/` + the approve/reject actions are a review-first mode that nothing uses at the moment.
 - Locally (`npm run dev`) pictures go to `.wall-dev/` and the admin page opens with the key in `tools/dev-server.js`.
 
 ## Deploy

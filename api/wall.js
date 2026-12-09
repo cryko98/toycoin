@@ -3,8 +3,8 @@
  * /api/wall — the Christmas wall.
  *
  *   GET   the approved frames (one shared, CDN-cached reading for every visitor)
- *   POST  a visitor's picture { image: 240×240 JPEG as base64, name? } → stored as pending.
- *         Nothing a visitor uploads is shown until it is approved in /wall-admin.html.
+ *   POST  a visitor's picture { image: 240×240 JPEG as base64, name? } → goes on the wall straight away.
+ *         The owner reviews afterwards and removes pictures in /wall-admin.html.
  *
  * Storage and the free-plan budget: api/_lib/wall-store.js. Rules: api/_lib/wall-core.js.
  */
@@ -17,8 +17,8 @@ const INDEX_TTL = 30 * 1000;
 const HOUR = 3600 * 1000;
 // per instance; the store's own monthly quota is the hard stop (Hobby never bills for overage)
 const perIp = core.makeLimiter({ limit: 3, windowMs: HOUR });
-const perHour = core.makeLimiter({ limit: 60, windowMs: HOUR });
-const perDay = core.makeLimiter({ limit: 300, windowMs: 24 * HOUR });
+const perHour = core.makeLimiter({ limit: 40, windowMs: HOUR });
+const perDay = core.makeLimiter({ limit: 200, windowMs: 24 * HOUR });
 
 const memo = { at: 0, index: null };
 
@@ -47,11 +47,12 @@ module.exports = async function handler(req, res) {
       res.statusCode = 200; res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'no-store');
       return res.end(buf);
     }
-    if (!store) return send(res, 200, Object.assign(core.publicIndex([]), { open: false }), { 'Cache-Control': 'public, max-age=0, s-maxage=60' });
+    if (!store) return send(res, 200, Object.assign(core.publicIndex([]), { open: false }), { 'Cache-Control': 'public, max-age=0, s-maxage=30' });
     try {
       const index = await list(store);
-      // shared by every visitor for a minute; a newly approved frame shows up within a couple of minutes
-      return send(res, 200, Object.assign({}, index, { open: true }), { 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600' });
+      // shared by every visitor for half a minute: a new or removed picture shows everywhere within a minute or two
+      // (Vercel's CDN keeps s-maxage / stale-while-revalidate to itself; the local dev server has no CDN, so nothing is cached there)
+      return send(res, 200, Object.assign({}, index, { open: true }), { 'Cache-Control': store.kind === 'disk' ? 'no-store' : 'public, max-age=0, s-maxage=30, stale-while-revalidate=120' });
     } catch {
       return send(res, 503, { error: 'unavailable' });
     }
@@ -69,8 +70,9 @@ module.exports = async function handler(req, res) {
     const body = await readJson(req, 100 * 1024);
     core.validateUpload(body);                             // refuse before anything is counted or stored
     perIp.take(ip); perHour.take('all'); perDay.take('all');
-    const { id, name } = await service.submit(store, body);
-    return send(res, 201, { ok: true, id, name });
+    const { id, name, url, index } = await service.submit(store, body);
+    memo.index = index; memo.at = Date.now();           // this instance answers with the new wall at once
+    return send(res, 201, { ok: true, id, name, url });
   } catch (e) {
     if (e instanceof core.WallError) return send(res, e.status, { error: e.code, message: e.message });
     console.error('[wall] upload failed:', e.message);
