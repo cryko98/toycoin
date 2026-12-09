@@ -19,6 +19,7 @@ http.createServer(async (req, res) => {
     if (!name || name.startsWith('_') || !fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
     return require(file)(req, res);
   }
+  if (url === '/wall') { res.writeHead(307, { Location: '/#wall' }); return res.end(); }   // same redirect as vercel.json
   let p = url.endsWith('/') ? url + 'index.html' : url;
   if (p === '/admin') p = '/wall-admin.html';        // same rewrite as vercel.json
   const f = path.join(root, p);

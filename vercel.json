@@ -3,6 +3,9 @@
   "rewrites": [
     { "source": "/admin", "destination": "/wall-admin.html" }
   ],
+  "redirects": [
+    { "source": "/wall", "destination": "/#wall", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(admin|wall-admin.html)",

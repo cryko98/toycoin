@@ -67,6 +67,18 @@
     e.preventDefault();
     lenis ? lenis.scrollTo(el, { offset: id === "#top" ? 0 : -20, duration: 1.4 }) : el.scrollIntoView({ behavior: "smooth" });
   }));
+  // A link straight to a section (toycoin.fun/wall → /#wall): the page above it keeps changing height while
+  // fonts and pictures load, so land on the section once more when everything is in — unless the visitor moved.
+  if (location.hash.length > 1) {
+    let moved = false;
+    ["wheel", "touchstart", "keydown"].forEach((t) => addEventListener(t, () => { moved = true; }, { once: true, passive: true }));
+    addEventListener("load", () => setTimeout(() => {
+      let el = null;
+      try { el = $(location.hash); } catch { /* not a selector */ }
+      if (!el || moved || Math.abs(el.getBoundingClientRect().top) < 60) return;
+      lenis ? lenis.scrollTo(el, { offset: -20, immediate: true }) : el.scrollIntoView();
+    }, 400));
+  }
 
   /* ---------- split headings into words ---------- */
   $$(".split").forEach((el) => {
