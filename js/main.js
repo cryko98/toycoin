@@ -1,5 +1,5 @@
 /* =====================================================================
-   TOYCOIN — interactions & motion
+   TOYCOIN — interactions, motion & tracker UI
 ===================================================================== */
 (() => {
   const CFG = window.TOY_CONFIG || {};
@@ -182,6 +182,12 @@
       });
     });
     $$(".kicker, .section-sub").forEach((el) => gsap.from(el, { y: 20, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%" } }));
+
+    // Tracker cards
+    gsap.from(".stat, .ribbon-meter, .ledger__col, .tracker__status", {
+      y: 60, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.08,
+      scrollTrigger: { trigger: ".stats", start: "top 85%" },
+    });
 
     // How-it-works ribbon + steps
     const rib = $("#howRibbon");
