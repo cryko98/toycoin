@@ -66,7 +66,7 @@ The owner looks through the wall afterwards and removes what should not be there
 - **`POST /api/wall`** puts the picture on the wall. Guards: same-origin only, exact size and format checks,
   3 uploads per hour per address, 40 per hour and 200 per day overall (per server instance).
 - **`GET /api/wall`** returns the frames, newest first (CDN-cached for 30 s; the page asks once, when the wall nears the screen).
-- **Looking after it**: `/wall-admin.html#<key>` lists every picture with a Remove button (it talks to `/api/wall?admin`).
+- **Looking after it**: `/admin#<key>` (a rewrite to `wall-admin.html`, see `vercel.json`) lists every picture with a Remove button (it talks to `/api/wall?admin`).
   Removing deletes the picture and republishes the list, so the frames after it move up; the site follows within about a minute. The key is the `WALL_ADMIN_KEY` environment variable on
   Vercel (never in the repo); change it there to revoke the link.
 - **Storage**: a public Vercel Blob store connected to the project (`BLOB_READ_WRITE_TOKEN`). Free-plan budget per month:

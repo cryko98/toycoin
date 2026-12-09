@@ -20,6 +20,7 @@ http.createServer(async (req, res) => {
     return require(file)(req, res);
   }
   let p = url.endsWith('/') ? url + 'index.html' : url;
+  if (p === '/admin') p = '/wall-admin.html';        // same rewrite as vercel.json
   const f = path.join(root, p);
   if (!f.startsWith(root) || /[\\/](\.|node_modules|api)/.test(path.relative(root, f))) { res.writeHead(403); return res.end(); }
   fs.stat(f, (err, st) => {

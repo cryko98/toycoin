@@ -1,6 +1,6 @@
 'use strict';
 /*
- * /api/wall?admin — looking after the Christmas wall (used by /wall-admin.html). Pictures are public as soon as
+ * /api/wall?admin — looking after the Christmas wall (used by /admin (wall-admin.html)). Pictures are public as soon as
  * they are uploaded; this is where the owner removes the ones that should not be there.
  * Every request needs the key from the WALL_ADMIN_KEY environment variable in the x-admin-key header.
  *

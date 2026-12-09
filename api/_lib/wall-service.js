@@ -3,7 +3,7 @@
  * Christmas wall — what the two endpoints do, on top of a store (see wall-store.js) and the rules (wall-core.js).
  *
  * Pictures go on the wall the moment they are uploaded; the owner looks through them afterwards in
- * /wall-admin.html and removes what should not be there. The published list (wall/index.json) is always
+ * /admin (wall-admin.html) and removes what should not be there. The published list (wall/index.json) is always
  * rewritten from a fresh listing of the store, so removing a picture simply closes the gap.
  */
 const core = require('./wall-core');

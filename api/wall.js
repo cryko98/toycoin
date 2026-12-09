@@ -4,7 +4,7 @@
  *
  *   GET   the approved frames (one shared, CDN-cached reading for every visitor)
  *   POST  a visitor's picture { image: 240×240 JPEG as base64, name? } → goes on the wall straight away.
- *         The owner reviews afterwards and removes pictures in /wall-admin.html, which talks to
+ *         The owner reviews afterwards and removes pictures in /admin (wall-admin.html), which talks to
  *         /api/wall?admin (api/_lib/wall-admin.js, key required).
  *
  * Storage and the free-plan budget: api/_lib/wall-store.js. Rules: api/_lib/wall-core.js.
