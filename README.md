@@ -24,7 +24,7 @@ Two sources, never mixed:
 | Shown as | Source | Counted? |
 | --- | --- | --- |
 | **Delivered to Toys for Tots** ($) | donate.gg public receipts for the charity, filtered to the $TOYS mint, `settled` (receipt + parent), USDC settlement, Pump Fees source, wSOL input, valid settlement tx. Summed **net** of donate.gg's fee with `BigInt`. | ✅ the only "delivered" number |
-| **≈ Toys funded** | `floor(sum(usdNetE6) / ($25 × 1e6))` — one floor after summing. No live SOL price. | ✅ (derived) |
+| **≈ Toys funded** | `floor(sum(usdNetE6) / ($15 × 1e6))` — one floor after summing. No live SOL price. $15 is the average value of a toy in Toys for Tots' 2025 figures ($370,693,492 of toys distributed ÷ 24M+ toys); the charity publishes no per-toy price. | ✅ (derived) |
 | **Sent to donate.gg** (SOL) | on-chain `total_donated` counter of the coin's Pump Fees donation account | ❌ on its way |
 | **Still under the tree** (SOL) | creator vault + PumpSwap vault + donation account balance (finalized reads) | ❌ on its way |
 

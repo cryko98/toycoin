@@ -16,8 +16,10 @@ window.TOY_CONFIG = {
     x: "https://x.com/toycoin_toys",
   },
 
-  // "≈ toys" estimate and the journey animation (keep in sync with usdPerToy on the server)
-  usdPerToy: 25,
+  // "≈ toys" estimate and the journey animation (keep in sync with usdPerToy on the server).
+  // Toys for Tots publishes no price per toy. $15 is its own 2025 figures divided out: $370,693,492 of toys distributed
+  // (audited financial statements) over the 24 million+ toys it reports, i.e. a little under $15.50 each.
+  usdPerToy: 15,
 
   // Christmas countdown target (local time)
   christmas: "2026-12-25T00:00:00",

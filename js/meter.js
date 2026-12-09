@@ -94,7 +94,7 @@
       $('[data-sub="delivered"]').textContent = s.receipts
         ? `${Number(s.receipts).toLocaleString("en-US")} settled donation${s.receipts === 1 ? "" : "s"} · last ${ago(s.lastSettlement.at)}`
         : "first settlement pending";
-      $('[data-sub="toys"]').textContent = `at $${s.usdPerToy} per toy`;
+      $('[data-sub="toys"]').textContent = `at about $${s.usdPerToy} per toy`;
       $('[data-meta="receipts"]').innerHTML = s.lastSettlement
         ? `${s.receipts} · ${link("https://solscan.io/tx/" + s.lastSettlement.tx, "last tx")}`
         : String(s.receipts);

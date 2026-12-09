@@ -16,5 +16,7 @@ module.exports = Object.freeze({
   charityId: (process.env.DONATE_CHARITY_ID || '1756826b-8b9b-5f09-a95c-98ff34592a89').trim(),
   charityName: 'Toys for Tots',
   configId: (process.env.DONATE_CONFIG_ID || '').trim().toLowerCase() || null,
-  usdPerToy: 25
+  // Toys for Tots publishes no price per toy. $15 is its own 2025 figures divided out: $370,693,492 of toys distributed
+  // (audited financial statements) over the 24 million+ toys it reports, i.e. a little under $15.50 each.
+  usdPerToy: 15
 });

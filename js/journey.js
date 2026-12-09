@@ -11,7 +11,7 @@
   gsap.registerPlugin(ScrollTrigger);
   const $ = (s) => svg.querySelector(s);
   const CFG = window.TOY_CONFIG || {};
-  const TOY_PRICE = CFG.usdPerToy || 25;
+  const TOY_PRICE = CFG.usdPerToy || 15;
   const caption = document.getElementById("journeyCaption");
   const progressBar = document.getElementById("journeyProgress");
   const steps = [...document.querySelectorAll("#jsteps li")];

@@ -42,14 +42,14 @@ const pages = (...ps) => {
 };
 
 test('delivered uses net settled USD only (fees excluded); toys floor once after summing', () => {
-  const s = core.summarize(build([receipt({ net: '12500000', fee: '3125000' }), receipt({ net: '12500000', fee: '3125000' })]).ledger);
-  assert.equal(s.netUsdE6, '25000000');
+  const s = core.summarize(build([receipt({ net: '7500000', fee: '3125000' }), receipt({ net: '7500000', fee: '3125000' })]).ledger);
+  assert.equal(s.netUsdE6, '15000000');
   assert.equal(s.feeUsdE6, '6250000');
-  assert.equal(s.toys, '1');                 // $25 → 1 toy; per-receipt floors would give 0
+  assert.equal(s.toys, '1');                 // $15 → 1 toy; per-receipt floors would give 0
 });
 
 test('price is not an input: counted toys never move with SOL', () => {
-  const rs = [receipt({ net: '250000000' })];
+  const rs = [receipt({ net: '150000000' })];
   assert.equal(core.summarize(build(rs).ledger).toys, '10');
 });
 
