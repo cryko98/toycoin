@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=eaaccf6ccb" />
+  <link rel="stylesheet" href="css/style.css?v=0df0cfc3e5" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -499,12 +499,22 @@
     <p class="footer__legal wrap">$TOYS is a memecoin with no intrinsic value or expectation of financial return. Not financial advice. Toycoin is not affiliated with the Marine Toys for Tots Foundation, the U.S. Marine Corps, pump.fun or donate.gg. © 2026 Toycoin.</p>
   </footer>
 
+  <!-- notice shown on every page load (dismissible); remove this block once DexScreener lists our X account again -->
+  <aside class="notice" id="notice" role="status" aria-label="Announcement">
+    <span class="notice__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
+    <div class="notice__body">
+      <strong>Our official X is <a data-link="x" href="https://x.com/toycoin_toys" target="_blank" rel="noopener">@toycoin_toys</a></strong>
+      <p>The previous dev took back the DexScreener listing, so the X profile shown there is not ours. We’re working on getting our profile listed again — until then, use the links on this site.</p>
+    </div>
+    <button class="notice__close" id="noticeClose" type="button" aria-label="Dismiss this notice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </aside>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <!-- one file: config + motion + journey + 3D coin (built by tools/bundle.js) -->
-  <script src="js/bundle.js?v=777c21f6ef"></script>
+  <script src="js/bundle.js?v=0b70962250"></script>
 </body>
 </html>
