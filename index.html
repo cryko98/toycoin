@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=c8b1edb4d4" />
+  <link rel="stylesheet" href="css/style.css?v=ef1a460ed1" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -46,6 +46,7 @@
     <nav class="nav__links" aria-label="Primary">
       <a href="#journey">Gift journey</a>
       <a href="#tracker">Tracker</a>
+      <a href="#wall">Wall</a>
       <a href="#how">How it works</a>
       <a href="#charity">The charity</a>
       <a href="#tokenomics">Tokenomics</a>
@@ -60,7 +61,7 @@
     <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </header>
   <div class="drawer" id="drawer" hidden>
-    <a href="#journey">Gift journey</a><a href="#tracker">Tracker</a><a href="#how">How it works</a><a href="#charity">The charity</a><a href="#tokenomics">Tokenomics</a><a href="#faq">FAQ</a>
+    <a href="#journey">Gift journey</a><a href="#tracker">Tracker</a><a href="#wall">Christmas wall</a><a href="#how">How it works</a><a href="#charity">The charity</a><a href="#tokenomics">Tokenomics</a><a href="#faq">FAQ</a>
     <a class="drawer__x" data-link="x" href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       Follow on X
@@ -496,6 +497,27 @@
       </div>
     </section>
 
+    <!-- ============ CHRISTMAS WALL ============ -->
+    <section class="wall" id="wall">
+      <div class="wall__lights" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="section-head section-head--light">
+          <p class="kicker">The Christmas wall</p>
+          <h2 class="split">Holders, hang<br /><em>your picture.</em></h2>
+          <p class="section-sub">Holders are the reason the rewards exist. Upload a picture, get your Toycoin frame, take your place on the wall — and share it on X.</p>
+          <button class="btn btn--gold magnetic wall__cta" type="button" data-hang-open>
+            Add your picture
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+        </header>
+        <ul class="wall__grid" id="wallGrid"></ul>
+        <div class="wall__foot">
+          <button class="btn btn--ghost-light btn--sm" type="button" id="wallMore" hidden>Show more frames</button>
+          <p class="wall__note" id="wallNote">Every picture is reviewed before it goes up.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ COUNTDOWN ============ -->
     <section class="countdown" id="countdown">
       <canvas class="snow" data-density="0.7"></canvas>
@@ -562,12 +584,44 @@
     <p class="footer__legal wrap">$TOYS is a memecoin with no intrinsic value or expectation of financial return. Not financial advice. Toycoin is not affiliated with the Marine Toys for Tots Foundation, the U.S. Marine Corps, pump.fun or donate.gg. © 2026 Toycoin.</p>
   </footer>
 
+  <!-- ============ CHRISTMAS WALL: add your picture ============ -->
+  <dialog class="hang" id="hang" aria-labelledby="hangTitle" data-lenis-prevent>
+    <form class="hang__card" id="hangForm" novalidate>
+      <button class="hang__close" type="button" aria-label="Close" data-hang-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div class="hang__preview">
+        <canvas id="hangCanvas" width="1080" height="1080" role="img" aria-label="Preview of your framed picture"></canvas>
+      </div>
+      <div class="hang__fields">
+        <h3 id="hangTitle">Hang your picture</h3>
+        <label class="btn btn--cream btn--sm hang__pick">
+          <input type="file" id="hangFile" accept="image/*" />
+          <span id="hangPickText">Choose a picture</span>
+        </label>
+        <label class="hang__label" for="hangName">Name or @X handle <span>optional</span></label>
+        <input class="hang__input" id="hangName" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="@yourhandle" />
+        <input class="hang__hp" id="hangWebsite" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="hang__actions">
+          <button class="btn btn--gold" type="submit" id="hangSend" disabled>Hang it on the wall</button>
+          <button class="btn btn--navy" type="button" id="hangShare" disabled>
+            <svg class="hang__x" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            Share on X
+          </button>
+          <button class="hang__link" type="button" id="hangSave" disabled>Download the picture</button>
+        </div>
+        <p class="hang__status" id="hangStatus" role="status" aria-live="polite"></p>
+        <p class="hang__fine">Only upload a picture you’re happy to show publicly and have the right to share. It goes on the wall after a quick review.</p>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <!-- one file: config + tracker + motion + journey + 3D coin (built by tools/bundle.js) -->
-  <script src="js/bundle.js?v=18a7959979"></script>
+  <!-- one file: config + tracker + motion + journey + 3D coin + Christmas wall (built by tools/bundle.js) -->
+  <script src="js/bundle.js?v=945babf313"></script>
 </body>
 </html>

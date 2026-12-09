@@ -21,4 +21,9 @@ window.TOY_CONFIG = {
 
   // Christmas countdown target (local time)
   christmas: "2026-12-25T00:00:00",
+
+  // Christmas wall: the post that "Share on X" starts with. {x} becomes the handle from links.x above.
+  wall: {
+    shareText: "My frame is up on the Toycoin Christmas Wall 🎄🧸\n\n$TOYS sends 100% of its creator rewards to Toys for Tots.\n\nHang yours 👉 toycoin.fun\n@{x}",
+  },
 };

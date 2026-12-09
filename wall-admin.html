@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Karácsonyi fal — jóváhagyás</title>
+  <style>
+    :root { --red: #B3262E; --green: #1F5A3D; --cream: #FFF4E3; --gold: #D9A441; --ink: #1B2442; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; background: var(--ink); color: var(--cream); }
+    header h1 { margin: 0 auto 0 0; font-size: 19px; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    h2 { margin: 28px 0 4px; font-size: 22px; }
+    .hint { margin: 0 0 14px; color: rgba(27, 36, 66, .65); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+    .card { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 6px 18px -10px rgba(0, 0, 0, .35); display: grid; gap: 8px; }
+    .card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #ddd; display: block; }
+    .card b { overflow-wrap: anywhere; }
+    .card small { color: rgba(27, 36, 66, .6); }
+    .row { display: flex; gap: 8px; }
+    button { flex: 1; padding: 10px 12px; border: 0; border-radius: 10px; font: 600 14px/1 inherit; cursor: pointer; color: #fff; background: var(--ink); }
+    button.ok { background: var(--green); }
+    button.no { background: var(--red); }
+    button.plain { flex: none; background: rgba(255, 244, 227, .16); }
+    button:disabled { opacity: .5; cursor: wait; }
+    #msg { min-height: 1.5em; margin: 0; font-weight: 600; }
+    #msg.bad { color: var(--red); }
+    .empty { padding: 26px; border: 2px dashed rgba(27, 36, 66, .2); border-radius: 14px; text-align: center; color: rgba(27, 36, 66, .6); }
+    #login { max-width: 460px; margin: 12vh auto; padding: 26px; background: #fff; border-radius: 18px; box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .5); display: grid; gap: 12px; }
+    #login input { padding: 12px 14px; border: 2px solid rgba(27, 36, 66, .2); border-radius: 10px; font: inherit; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <form id="login" hidden>
+    <h1 style="margin:0;font-size:22px">Karácsonyi fal — jóváhagyás</h1>
+    <p class="hint" style="margin:0">Add meg az admin kulcsot. A böngésző megjegyzi ezen az eszközön.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="Admin kulcs" aria-label="Admin kulcs" />
+    <button type="submit">Belépés</button>
+    <p id="loginMsg" class="hint" style="margin:0;color:#B3262E"></p>
+  </form>
+
+  <div id="app" hidden>
+    <header>
+      <h1>Karácsonyi fal — jóváhagyás</h1>
+      <button class="plain" id="refresh" type="button">Frissítés</button>
+      <button class="plain" id="logout" type="button">Kilépés</button>
+    </header>
+    <main>
+      <p id="msg" role="status"></p>
+
+      <h2>Jóváhagyásra vár <span id="nPending"></span></h2>
+      <p class="hint">Ezeket még senki sem látja. Jóváhagyás után 1–2 percen belül megjelennek az oldalon.</p>
+      <div class="row" style="margin-bottom:14px;max-width:320px"><button class="ok" id="approveAll" type="button">Mind jóváhagyása</button></div>
+      <div class="grid" id="pending"></div>
+
+      <h2>A falon <span id="nApproved"></span></h2>
+      <p class="hint">Ezek láthatók az oldalon. Az eltávolítás végleges: a kép törlődik.</p>
+      <div class="grid" id="approved"></div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const KEY = "toyWallAdminKey";
+      const $ = (id) => document.getElementById(id);
+      const store = { get: () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } }, set: (v) => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch {} } };
+
+      // the secret link carries the key after the #, which is never sent to the server; keep it and clean the address bar
+      const fromHash = decodeURIComponent(location.hash.slice(1));
+      if (fromHash) { store.set(fromHash); history.replaceState(null, "", location.pathname); }
+      let key = store.get(), busy = false;
+
+      const msg = (t, bad) => { $("msg").textContent = t || ""; $("msg").classList.toggle("bad", !!bad); };
+      const when = (ms) => new Date(ms).toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids); return e; };
+
+      async function api(body) {
+        const r = await fetch("/api/wall-admin", {
+          method: body ? "POST" : "GET",
+          headers: Object.assign({ "x-admin-key": key }, body ? { "Content-Type": "application/json" } : {}),
+          body: body ? JSON.stringify(body) : undefined,
+          cache: "no-store"
+        });
+        if (r.status === 401) { const e = new Error("Hibás admin kulcs."); e.auth = true; throw e; }
+        if (r.status === 429) throw new Error("Túl sok próbálkozás — várj 10 percet.");
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error === "not_configured" ? "Az admin kulcs nincs beállítva a szerveren." : j.error === "no_store" ? "A tároló nincs bekötve." : (j.message || "Hiba történt (" + r.status + ")."));
+        return j;
+      }
+
+      function card(item, kind) {
+        const img = el("img", { alt: "", loading: "lazy", width: 240, height: 240 });
+        if (/^(https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/|\/api\/wall\?dev=)/i.test(item.url)) img.src = item.url;
+        const buttons = kind === "pending"
+          ? [el("button", { className: "ok", type: "button", textContent: "Jóváhagyás", onclick: () => act("approve", [item.id]) }),
+             el("button", { className: "no", type: "button", textContent: "Elutasítás", onclick: () => act("reject", [item.id]) })]
+          : [el("button", { className: "no", type: "button", textContent: "Eltávolítás", onclick: () => { if (confirm("Biztosan eltávolítod a falról? A kép véglegesen törlődik.")) act("remove", [item.id]); } })];
+        return el("div", { className: "card" }, img, el("b", { textContent: item.name }), el("small", { textContent: when(item.at) }), el("div", { className: "row" }, ...buttons));
+      }
+
+      let state = { pending: [], approved: [] };
+      function show(s) {
+        state = s;
+        $("nPending").textContent = "(" + s.pending.length + ")";
+        $("nApproved").textContent = "(" + s.approved.length + ")";
+        $("pending").replaceChildren(...(s.pending.length ? s.pending.map((x) => card(x, "pending")) : [el("div", { className: "empty", textContent: "Nincs várakozó kép." })]));
+        $("approved").replaceChildren(...(s.approved.length ? s.approved.map((x) => card(x, "approved")) : [el("div", { className: "empty", textContent: "Még üres a fal." })]));
+        $("approveAll").hidden = s.pending.length < 2;
+      }
+      const lock = (on) => { busy = on; document.querySelectorAll("#app button").forEach((b) => (b.disabled = on)); };
+
+      async function load() {
+        if (busy) return;
+        lock(true); msg("Betöltés…");
+        try { show(await api()); msg(""); enter(true); }
+        catch (e) { if (e.auth) { store.set(""); key = ""; enter(false, e.message); } else msg(e.message, true); }
+        lock(false);
+      }
+      async function act(action, ids) {
+        if (busy) return;
+        lock(true); msg("Folyamatban…");
+        try {
+          const r = await api({ action, ids });
+          show(r);
+          msg({ approve: "Jóváhagyva", reject: "Elutasítva", remove: "Eltávolítva" }[action] + ": " + r.done + " kép.");
+        } catch (e) { msg(e.message, true); }
+        lock(false);
+      }
+      function enter(ok, why) {
+        $("app").hidden = !ok; $("login").hidden = ok;
+        $("loginMsg").textContent = why || "";
+      }
+
+      $("login").addEventListener("submit", (e) => { e.preventDefault(); key = $("key").value.trim(); if (!key) return; store.set(key); $("key").value = ""; enter(true); load(); });
+      $("refresh").addEventListener("click", load);
+      $("logout").addEventListener("click", () => { store.set(""); key = ""; enter(false); });
+      $("approveAll").addEventListener("click", () => { if (confirm("Jóváhagyod mind a(z) " + state.pending.length + " várakozó képet?")) act("approve", state.pending.map((x) => x.id)); });
+
+      if (key) { enter(true); load(); } else enter(false);
+    })();
+  </script>
+</body>
+</html>

@@ -2,6 +2,9 @@
 node_modules/
 .DS_Store
 Thumbs.db
+# local dev storage of the Christmas wall, and private notes
+.wall-dev/
+*.local.txt
 # promo video + banner: local only, never pushed
 video/
 banner/

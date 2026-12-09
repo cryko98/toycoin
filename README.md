@@ -2,8 +2,9 @@
 
 **Every trade wraps a gift.** A Solana charity memecoin launched on pump.fun as a donate.gg Charity Coin — 100% of the creator rewards go to Toys for Tots.
 
-- Site: `index.html`, `css/style.css`, `js/main.js` (motion), `js/coin.js` (3D coin), `js/journey.js` (scroll-driven gift journey), `js/meter.js` (gift-tracker client), assets in `assets/`.
-- API: `api/meter.js`, a Vercel serverless function (accounting core in `api/_lib/meter-core.js`, settings in `api/_lib/config.js`).
+- Site: `index.html`, `css/style.css`, `js/main.js` (motion), `js/coin.js` (3D coin), `js/journey.js` (scroll-driven gift journey), `js/meter.js` (gift-tracker client), `js/wall.js` (Christmas wall), assets in `assets/`.
+- API: `api/meter.js`, a Vercel serverless function (accounting core in `api/_lib/meter-core.js`, settings in `api/_lib/config.js`);
+  `api/wall.js` and `api/wall-admin.js` for the Christmas wall (see below).
 
 ## Request budget (Vercel Hobby: 1M CDN requests / 30 days, shared by every project on the account)
 
@@ -53,8 +54,26 @@ npm test
 
 Preview the tracker with real data from another coin: `TOY_MINT=<mint> npm run dev`.
 
+## Christmas wall
+
+Holders upload a picture, it gets a Toycoin frame and — after review — hangs on the wall (`#wall`). No wallet, no account.
+
+- **In the browser** (`js/wall.js`): the picture is cropped to a 240 × 240 JPEG for the wall, and a 1080 × 1080 share card
+  is drawn locally. "Share on X" opens a post with the text from `wall.shareText` in `js/config.js`; on phones the picture
+  goes along through the share sheet, elsewhere it is copied and downloaded for the visitor to attach (X can't take a
+  picture from a link).
+- **`POST /api/wall`** stores the upload as *pending*. Nothing a visitor uploads is public until it is approved.
+  Guards: same-origin only, exact size and format checks, 3 uploads per hour per address.
+- **`GET /api/wall`** returns the approved frames (CDN-cached for a minute; the page asks once, when the wall nears the screen).
+- **Moderation**: `/wall-admin.html#<key>` — approve, reject, remove. The key is the `WALL_ADMIN_KEY` environment variable
+  on Vercel (never in the repo); change it there to revoke the link.
+- **Storage**: a public Vercel Blob store connected to the project (`BLOB_READ_WRITE_TOKEN`). Free-plan budget per month:
+  1 GB, 2,000 uploads/approvals-type operations, 10 GB transfer — a pending picture costs 1 operation, an approval 3.
+  Layout: `wall/p/` pending, `wall/a/` approved, `wall/index.json` the published list (rebuilt on every moderation).
+- Locally (`npm run dev`) pictures go to `.wall-dev/` and the admin page opens with the key in `tools/dev-server.js`.
+
 ## Deploy
 
-Vercel: import the repo — the static site and the `/api/meter` function deploy together. A static-only host (GitHub Pages) would serve the page, but the tracker needs the `/api` function.
+Vercel: import the repo — the static site and the `/api` functions deploy together. A static-only host (GitHub Pages) would serve the page, but the tracker needs the `/api` function.
 
 Toycoin is an independent community project, not affiliated with the Marine Toys for Tots Foundation, the U.S. Marine Corps, pump.fun or donate.gg.

@@ -6,6 +6,9 @@ const path = require('path');
 
 const root = path.resolve(__dirname, '..');
 const port = +(process.env.PORT || 5173);
+// Christmas wall, local only: pictures go to .wall-dev/ and /wall-admin.html opens with this key.
+// The real key is the WALL_ADMIN_KEY environment variable on Vercel and is never in the repo.
+process.env.WALL_ADMIN_KEY = process.env.WALL_ADMIN_KEY || 'local-dev-only-wall-key';
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 
 http.createServer(async (req, res) => {

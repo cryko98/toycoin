@@ -14,7 +14,7 @@ const crypto = require('crypto');
 
 const root = path.resolve(__dirname, '..');
 // order matters: config first; the tracker before the animation layer so it never waits on it
-const SOURCES = ['js/config.js', 'js/meter.js', 'js/main.js', 'js/journey.js', 'js/coin.js'];
+const SOURCES = ['js/config.js', 'js/meter.js', 'js/main.js', 'js/journey.js', 'js/wall.js', 'js/coin.js'];
 const OUT = 'js/bundle.js';
 const INDEX = 'index.html';
 
