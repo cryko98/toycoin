@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=86263a6aa9" />
+  <link rel="stylesheet" href="css/style.css?v=f6ba660658" />
   <script type="importmap">
     { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -56,6 +56,9 @@
       <a class="nav__x" data-link="x" href="#" target="_blank" rel="noopener" aria-label="Toycoin on X">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
+      <a class="nav__x nav__x--tg" data-link="telegram" href="#" target="_blank" rel="noopener" aria-label="Toycoin on Telegram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+      </a>
     </div>
     <a class="btn btn--gold btn--sm magnetic" data-link="pump" href="#" target="_blank" rel="noopener">Buy $TOYS</a>
     <button class="nav__burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
@@ -65,6 +68,10 @@
     <a class="drawer__x" data-link="x" href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       Follow on X
+    </a>
+    <a class="drawer__x drawer__x--tg" data-link="telegram" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+      Join the Telegram
     </a>
   </div>
 
@@ -90,6 +97,9 @@
             <a class="btn btn--ghost magnetic" href="#tracker">Watch the gifts roll in</a>
             <a class="btn btn--ghost btn--icon magnetic" data-link="x" href="#" target="_blank" rel="noopener" aria-label="Toycoin on X">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a class="btn btn--ghost btn--icon btn--tg magnetic" data-link="telegram" href="#" target="_blank" rel="noopener" aria-label="Toycoin on Telegram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
             </a>
           </div>
           <button class="ca" id="caPill" type="button" aria-label="Copy contract address">
@@ -579,6 +589,7 @@
         <a data-link="pump" href="#" target="_blank" rel="noopener">pump.fun</a>
         <a data-link="donate" href="#" target="_blank" rel="noopener">donate.gg</a>
         <a data-link="x" href="#" target="_blank" rel="noopener">X / Twitter</a>
+        <a data-link="telegram" href="#" target="_blank" rel="noopener">Telegram</a>
       </nav>
     </div>
     <p class="footer__legal wrap">$TOYS is a memecoin with no intrinsic value or expectation of financial return. Not financial advice. Toycoin is not affiliated with the Marine Toys for Tots Foundation, the U.S. Marine Corps, pump.fun or donate.gg. © 2026 Toycoin.</p>
@@ -622,6 +633,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <!-- one file: config + tracker + motion + journey + 3D coin + Christmas wall (built by tools/bundle.js) -->
-  <script src="js/bundle.js?v=f548996d93"></script>
+  <script src="js/bundle.js?v=8cc242cbdd"></script>
 </body>
 </html>
